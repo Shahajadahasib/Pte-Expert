@@ -23,6 +23,9 @@ class Settings(BaseSettings):
     oidc_audience: str | None = None
     oidc_jwks_url: str | None = None
 
+    # Browser origins allowed to call the API (Flutter web, admin). Comma-separated.
+    cors_origins: str = ""
+
     @model_validator(mode="after")
     def _check(self) -> Settings:
         if self.env == "production" and self.auth_mode == "dev":

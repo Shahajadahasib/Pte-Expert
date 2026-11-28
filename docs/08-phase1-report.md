@@ -1,4 +1,4 @@
-# 08: Phase 0/1 Progress Report (2026-11-28)
+# 08: Phase 0/1 Progress Report (2026-11-28, updated overnight)
 
 ## What was built
 
@@ -17,9 +17,15 @@
 | Exam Mode: mini mock (SWT + Reading), timers, no feedback, confirm-to-advance, no back, auto-advance on expiry, crash resume with draft, report with **no 10–90 conversion** | **Done** | `exam_mode_test.dart` |
 | Answer keys stripped from exam payload | **Done** (client side; the server will enforce it) | `content_test.dart` |
 | Web build + real-browser smoke check (Chromium, phone viewport) | **Done** | `flutter build web` OK; screenshots checked, no console errors |
-| CI workflow | **Added, not yet run on GitHub** | `.github/workflows/ci.yml` |
+| CI workflow (Dart, Flutter, backend with a Postgres service) | **Added, not yet run on GitHub** | `.github/workflows/ci.yml` |
+| **Backend** (FastAPI + PostgreSQL 16): schema migration 0001, JWT auth (OIDC or dev-only HS256), DB-held roles and RBAC | **Done** | `backend/tests` (95 passing, against real PostgreSQL) |
+| Python port of the scoring rules, verified against the **same JSON vectors** as Dart (objective + new `form_rules.json`) | **Done** | `test_scoring_vectors.py`; mutation check: removing the zero floor makes 4 tests fail |
+| Content workflow: validated authoring (answer key must match options, re-order permutation, licence required), exact-duplicate detection, immutable versions, review with separation of duties (authors can't approve their own items), publish/retire, no app release needed | **Done** | `test_content_api.py` |
+| Exam API: official-order test forms, server-authoritative section timing, strict order, idempotent retries, per-user isolation (404), report with no 10–90 conversion, append-only scores (DB trigger) | **Done** | `test_exam_api.py` |
+| Consent ledger (append-only, latest wins) and profile locales | **Done** | `test_me_and_engine.py` |
+| App ↔ API: `ApiContentRepository` (practice items from the server; unknown future task types skipped safely), CORS with explicit origins | **Done** | `api_content_repository_test.dart`; **real browser E2E**: Flutter web → API → Postgres loaded the 7 seeded items |
 
-**Test totals:** `pte_core` 112 passing; `pte_app` 17 passing; analyzer clean in both.
+**Test totals:** `pte_core` 140, `pte_app` 19, backend 95, all passing. Analyzers and ruff are clean.
 
 ## Bugs found and fixed during testing
 
@@ -34,8 +40,13 @@
 
 ## Not done yet (honest list)
 
-- **Backend:** FastAPI, Postgres, auth and server-authoritative timers are not started.
-  Phase 1 acceptance requires them, so **Phase 1 is not complete.**
+- **Exam Mode in the app still runs on the local engine.** The server exam API exists
+  and is tested, but the app doesn't call it yet. Next unit: an `ExamGateway`
+  interface with local and API implementations.
+- Backend gaps: rate limiting, account deletion workflow, audio upload (pre-signed URLs),
+  admin list/search endpoints, real identity provider configuration.
+- **Phase 1 status:** the acceptance criteria in docs/07 are met *except* "app builds
+  for Android" (no Android SDK here) and the CI run on GitHub (it has not executed yet).
 - No audio: recording, VAD, playback-once and all speaking/listening task UIs (Phase 2).
 - Android/iOS builds are not verified. This container has no Android SDK or Xcode.
   Web only.

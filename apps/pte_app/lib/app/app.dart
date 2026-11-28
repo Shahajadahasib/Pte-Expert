@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../content/api_content_repository.dart';
 import '../content/content_repository.dart';
 import '../features/exam/exam_store.dart';
 import '../features/home/home_screen.dart';
@@ -27,10 +28,26 @@ class AppServices {
     final prefs = await SharedPreferences.getInstance();
     return AppServices(
       settings: AppSettings(prefs),
-      content: AssetContentRepository(),
+      content: _contentRepository(),
       examStore: ExamStore(prefs),
     );
   }
+}
+
+/// Build-time configuration:
+///   flutter run --dart-define=PTE_API_URL=http://localhost:8000 \
+///               --dart-define=PTE_DEV_TOKEN=`dev-jwt`
+/// Without PTE_API_URL the app uses the bundled offline sample bank.
+/// PTE_DEV_TOKEN is for local development only. Production builds must get
+/// tokens from the identity provider, never from a compiled-in constant.
+ContentRepository _contentRepository() {
+  const url = String.fromEnvironment('PTE_API_URL');
+  const devToken = String.fromEnvironment('PTE_DEV_TOKEN');
+  if (url.isEmpty) return AssetContentRepository();
+  return ApiContentRepository(
+    baseUrl: Uri.parse(url),
+    token: () async => devToken,
+  );
 }
 
 class PteApp extends StatelessWidget {

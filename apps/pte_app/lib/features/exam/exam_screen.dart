@@ -1,29 +1,32 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:pte_core/pte_core.dart';
 
 import '../../app/app.dart';
-import '../../content/item.dart';
 import '../../widgets/items/item_view.dart';
+import 'exam_gateway.dart';
 import 'exam_result_screen.dart';
 
 /// Runs an exam attempt: one item at a time, timers, no feedback.
+///
+/// The gateway (device or server) is the authority. This screen only counts
+/// down locally between calls and asks the gateway again when time runs out.
 class ExamScreen extends StatefulWidget {
-  const ExamScreen({super.key, required this.services, required this.session});
+  const ExamScreen({super.key, required this.services, required this.initial});
   final AppServices services;
-  final ExamSession session;
+  final ExamView initial;
 
   @override
   State<ExamScreen> createState() => _ExamScreenState();
 }
 
 class _ExamScreenState extends State<ExamScreen> with WidgetsBindingObserver {
-  late final ExamSession _s = widget.session;
+  late ExamView _view = widget.initial;
   Timer? _ticker;
-  Item? _item;
   Map<String, Object?> _response = {};
-  int? _loadedSeq;
+  bool _busy = false;
+  bool _finishing = false;
+  String? _networkError;
 
   AppServices get _svc => widget.services;
 
@@ -31,7 +34,7 @@ class _ExamScreenState extends State<ExamScreen> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _tick();
+    _loadDraft();
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
   }
 
@@ -44,40 +47,61 @@ class _ExamScreenState extends State<ExamScreen> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    // Persist when backgrounded. The OS may kill the app afterwards.
-    if (state != AppLifecycleState.resumed) _persist();
+    if (state != AppLifecycleState.resumed) _saveDraft();
+    if (state == AppLifecycleState.resumed) _refresh();
   }
 
-  Future<void> _persist() async {
-    await _svc.examStore.save(_s);
-    final c = _s.current;
-    if (c != null) await _svc.examStore.saveDraft(c.seq, _response);
+  void _loadDraft() {
+    final seq = _view.currentSeq;
+    _response = seq == null ? {} : _svc.examStore.loadDraft(seq) ?? {};
+  }
+
+  Future<void> _saveDraft() async {
+    final seq = _view.currentSeq;
+    if (seq != null) await _svc.examStore.saveDraft(seq, _response);
+  }
+
+  void _apply(ExamView next) {
+    final moved = next.currentSeq != _view.currentSeq;
+    _view = next;
+    if (moved) {
+      _svc.examStore.clearDraft();
+      _loadDraft();
+    }
+    if (next.submitted) _finish();
   }
 
   Future<void> _tick() async {
-    if (_s.enforceDeadlines(_svc.clock())) {
-      await _svc.examStore.clearDraft();
-      await _svc.examStore.save(_s);
+    if (!mounted || _busy) return;
+    if (_view.remainingAt(_svc.clock()) == Duration.zero) {
+      await _refresh();
+    } else {
+      setState(() {});
     }
-    if (!mounted) return;
-    if (_s.status == ExamStatus.submitted) return _finish();
-    await _ensureItemLoaded();
-    if (mounted) setState(() {});
   }
 
-  Future<void> _ensureItemLoaded() async {
-    final c = _s.current!;
-    if (_loadedSeq == c.seq) return;
-    final full = await _svc.content.byId(c.itemId);
-    _loadedSeq = c.seq;
-    // Remove keys/explanations from the object the widgets get.
-    _item = full?.forExam();
-    _response = _svc.examStore.loadDraft(c.seq) ?? {};
+  Future<void> _refresh() async {
+    if (_busy || _finishing) return;
+    _busy = true;
+    try {
+      final next = await _svc.examGateway.refresh(_view.attemptId);
+      if (!mounted) return;
+      setState(() {
+        _networkError = null;
+        _apply(next);
+      });
+    } on Object {
+      // Offline: keep showing the last state; the timer keeps running and the
+      // server will enforce deadlines when we reconnect.
+      if (mounted) setState(() => _networkError = 'Reconnecting…');
+    } finally {
+      _busy = false;
+    }
   }
 
   Future<void> _next() async {
-    final c = _s.current;
-    if (c == null) return;
+    final seq = _view.currentSeq;
+    if (seq == null) return;
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -97,45 +121,62 @@ class _ExamScreenState extends State<ExamScreen> with WidgetsBindingObserver {
       ),
     );
     if (ok != true || !mounted) return;
+    _busy = true;
     try {
-      _s.submitCurrent(c.seq, _response, _svc.clock());
-    } on ExamRuleViolation {
-      // The section expired while the dialog was open. The tick handles it.
+      final next = await _svc.examGateway.submit(
+        _view.attemptId,
+        seq,
+        _response,
+      );
+      if (mounted) setState(() => _apply(next));
+    } on ExamRejected {
+      // e.g. the section expired while the dialog was open.
+      _busy = false;
+      await _refresh();
+    } on Object {
+      if (mounted) {
+        setState(
+          () => _networkError = 'Your answer is saved on this device. Tap Next again when online.',
+        );
+      }
+    } finally {
+      _busy = false;
     }
-    await _svc.examStore.clearDraft();
-    await _svc.examStore.save(_s);
-    await _tick();
   }
 
-  bool _finishing = false;
   void _finish() {
     if (_finishing) return;
     _finishing = true;
     _ticker?.cancel();
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(
-        builder: (_) => ExamResultScreen(services: _svc, session: _s),
-      ),
-    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(
+          builder: (_) =>
+              ExamResultScreen(services: _svc, attemptId: _view.attemptId),
+        ),
+      );
+    });
   }
 
   String _fmt(Duration d) =>
-      '${d.inMinutes.toString().padLeft(2, '0')}:${(d.inSeconds % 60).toString().padLeft(2, '0')}';
+      '${d.inMinutes.toString().padLeft(2, '0')}:'
+      '${(d.inSeconds % 60).toString().padLeft(2, '0')}';
 
   @override
   Widget build(BuildContext context) {
-    final c = _s.current;
-    final item = _item;
-    final remaining = _s.remainingInSection(_svc.clock());
+    final seq = _view.currentSeq;
+    final item = _view.currentItem;
+    final remaining = _view.remainingAt(_svc.clock());
     return PopScope(
       canPop: false, // there is no "back" in the exam
       child: Scaffold(
         appBar: AppBar(
           automaticallyImplyLeading: false,
           title: Text(
-            c == null
+            seq == null
                 ? 'Submitting…'
-                : 'Question ${c.seq + 1} of ${_s.slots.length}',
+                : 'Question ${seq + 1} of ${_view.totalItems}',
           ),
           actions: [
             Center(
@@ -160,13 +201,18 @@ class _ExamScreenState extends State<ExamScreen> with WidgetsBindingObserver {
             : ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
+                  if (_networkError != null)
+                    MaterialBanner(
+                      content: Text(_networkError!),
+                      actions: const [SizedBox.shrink()],
+                    ),
                   ItemView(
-                    key: ValueKey('exam-item-${c?.seq}'),
+                    key: ValueKey('exam-item-$seq'),
                     item: item,
                     response: _response,
                     onChanged: (r) {
                       setState(() => _response = r);
-                      _svc.examStore.saveDraft(c!.seq, r);
+                      _saveDraft();
                     },
                   ),
                 ],

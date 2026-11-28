@@ -3,6 +3,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../content/api_content_repository.dart';
 import '../content/content_repository.dart';
+import '../features/exam/api_exam_gateway.dart';
+import '../features/exam/exam_gateway.dart';
 import '../features/exam/exam_store.dart';
 import '../features/home/home_screen.dart';
 import 'settings.dart';
@@ -15,7 +17,12 @@ class AppServices {
     required this.content,
     required this.examStore,
     DateTime Function()? clock,
-  }) : clock = clock ?? DateTime.now;
+    ExamGateway? examGateway,
+  }) : clock = clock ?? DateTime.now {
+    this.examGateway =
+        examGateway ??
+        LocalExamGateway(content: content, store: examStore, clock: this.clock);
+  }
 
   final AppSettings settings;
   final ContentRepository content;
@@ -24,12 +31,25 @@ class AppServices {
   /// Injected clock so exam timing can be tested.
   final DateTime Function() clock;
 
+  /// Where exams run: on the device, or on the server (authoritative).
+  late final ExamGateway examGateway;
+
   static Future<AppServices> create() async {
     final prefs = await SharedPreferences.getInstance();
+    const url = String.fromEnvironment('PTE_API_URL');
+    const devToken = String.fromEnvironment('PTE_DEV_TOKEN');
     return AppServices(
       settings: AppSettings(prefs),
       content: _contentRepository(),
       examStore: ExamStore(prefs),
+      examGateway: url.isEmpty
+          ? null
+          : ApiExamGateway(
+              baseUrl: Uri.parse(url),
+              token: () async => devToken,
+              prefs: prefs,
+              clock: DateTime.now,
+            ),
     );
   }
 }

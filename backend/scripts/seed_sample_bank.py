@@ -16,6 +16,9 @@ from pathlib import Path
 import httpx
 import jwt
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from app.spec import TASK_SECTION  # noqa: E402
+
 BANK = Path(__file__).resolve().parents[2] / "apps/pte_app/assets/content/sample_bank.json"
 
 
@@ -57,7 +60,32 @@ def main(base: str) -> int:
             c.post(f"/v1/admin/items/{iid}/publish", headers=rv).raise_for_status()
             ok += 1
             print(f"published {it['id']}")
-    print(f"{ok} items published")
+        print(f"{ok} items published")
+
+        # A mini mock (SWT + Reading) for Examination Mode, in official order.
+        st = headers("seed-student", "student")
+        items = c.get("/v1/practice/items", headers=st).json()
+        order = list(TASK_SECTION)
+        chosen = sorted(
+            (
+                i
+                for i in items
+                if TASK_SECTION[i["task_type"]] in ("reading",)
+                or i["task_type"] == "summarizeWrittenText"
+            ),
+            key=lambda i: order.index(i["task_type"]),
+        )
+        if not c.get("/v1/exam-attempts/forms", headers=st).json():
+            c.post(
+                "/v1/admin/test-forms",
+                json={
+                    "name": "Mini mock: SWT + Reading",
+                    "section_seconds": {"speakingWriting": 600, "reading": 720},
+                    "item_ids": [i["id"] for i in chosen],
+                },
+                headers=rv,
+            ).raise_for_status()
+            print(f"test form created with {len(chosen)} items")
     return 0
 
 

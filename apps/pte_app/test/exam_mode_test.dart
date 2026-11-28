@@ -11,6 +11,7 @@ void main() {
   layoutRegression();
   Future<void> startExam(WidgetTester tester, AppServices s) async {
     await tester.pumpWidget(wrap(ExamIntroScreen(services: s)));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('start')));
     await tester.pumpAndSettle();
   }
@@ -104,6 +105,7 @@ void main() {
       clock: () => clock.now,
     );
     await tester.pumpWidget(wrap(ExamIntroScreen(services: s2)));
+    await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('resume')), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('resume')));
     await tester.pumpAndSettle();
@@ -127,6 +129,7 @@ void layoutRegression() {
     addTearDown(tester.view.reset);
     final s = await testServices();
     await tester.pumpWidget(wrap(ExamIntroScreen(services: s)));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('start')));
     await tester.pumpAndSettle();
     // Fails if the bottom bar swallows the body (finder skips offstage).

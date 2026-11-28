@@ -2,62 +2,40 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pte_core/pte_core.dart';
 
 import '../../app/app.dart';
-import '../../content/item.dart';
-import '../../scoring/item_scorer.dart';
-import '../home/home_screen.dart';
 import '../teacher/feedback_panel.dart';
+import 'exam_gateway.dart';
 
 /// Post-exam report.
 ///
 /// Deliberately does **not** convert anything to the 10-90 scale. That needs
-/// the calibrated model from Phase 8 (docs/03 §5). Until then we show raw
-/// points per item, and the review with explanations.
+/// the calibrated model from Phase 8 (docs/03 §5).
 class ExamResultScreen extends StatelessWidget {
   const ExamResultScreen({
     super.key,
     required this.services,
-    required this.session,
+    required this.attemptId,
   });
   final AppServices services;
-  final ExamSession session;
-
-  Future<List<(ExamSlot, Item?, LocalScore?)>> _score() async {
-    final out = <(ExamSlot, Item?, LocalScore?)>[];
-    for (final slot in session.slots) {
-      final item = await services.content.byId(slot.itemId);
-      final resp = session.responses[slot.seq];
-      out.add((
-        slot,
-        item,
-        item == null || resp == null ? null : scoreLocally(item, resp),
-      ));
-    }
-    return out;
-  }
+  final String attemptId;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Exam report')),
-      body: FutureBuilder(
-        future: _score(),
+      body: FutureBuilder<ExamReport>(
+        future: services.examGateway.report(attemptId),
         builder: (context, snap) {
-          final rows = snap.data;
-          if (rows == null) {
+          if (snap.hasError) {
+            return Center(child: Text('Could not load report: ${snap.error}'));
+          }
+          final report = snap.data;
+          if (report == null) {
             return const Center(child: CircularProgressIndicator());
           }
           var points = 0, max = 0;
-          for (final (_, _, sc) in rows) {
-            if (sc?.objective != null) {
-              points += sc!.objective!.points;
-            }
-          }
-          for (final (_, item, _) in rows) {
-            if (item != null &&
-                item.answerKey != null &&
-                item.answerKey!.isNotEmpty) {
-              max += scoreLocally(item, const {}).objective?.maxPoints ?? 0;
-            }
+          for (final r in report.rows.where((r) => !r.incomplete)) {
+            points += r.points;
+            max += r.maxPoints ?? 0;
           }
           return ListView(
             padding: const EdgeInsets.all(16),
@@ -67,34 +45,34 @@ class ExamResultScreen extends StatelessWidget {
                 key: const ValueKey('total'),
                 style: Theme.of(context).textTheme.headlineSmall,
               ),
-              Text('Unanswered: ${session.unanswered.length}'),
+              Text('Unanswered: ${report.unanswered}'),
               const SizedBox(height: 8),
-              Text(
-                'No 10-90 estimate is shown yet. Score estimates need our '
-                'calibration model, which is still being validated. '
-                '$unofficialScoreNotice',
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
+              Text(report.notice, style: Theme.of(context).textTheme.bodySmall),
               const Divider(height: 32),
-              for (final (slot, item, sc) in rows)
+              for (final r in report.rows)
                 ExpansionTile(
                   title: Text(
-                    'Q${slot.seq + 1}. '
-                    '${taskSpecs[slot.type]!.displayName}',
+                    'Q${r.seq + 1}. ${taskSpecs[r.type]!.displayName}',
                   ),
                   subtitle: Text(
-                    sc == null
+                    !r.answered
                         ? 'Not answered'
-                        : sc.objective != null
-                        ? '${sc.objective!.points} / ${sc.objective!.maxPoints}'
-                        : 'Form ${sc.form!.band} / ${sc.form!.maxBand}',
+                        : r.incomplete
+                        ? 'Form ${r.points} / ${r.maxPoints} '
+                              '(content scoring not available yet)'
+                        : '${r.points} / ${r.maxPoints}',
                   ),
                   children: [
-                    if (item != null && sc != null)
+                    if (r.item != null && r.localScore != null)
                       FeedbackPanel(
-                        item: item,
-                        score: sc,
-                        response: session.responses[slot.seq]!,
+                        item: r.item!,
+                        score: r.localScore!,
+                        response: const {},
+                      )
+                    else if (r.item?.explanation?['summary'] != null)
+                      Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Text(r.item!.explanation!['summary'] as String),
                       ),
                   ],
                 ),
@@ -102,10 +80,10 @@ class ExamResultScreen extends StatelessWidget {
               OutlinedButton(
                 key: const ValueKey('new-exam'),
                 onPressed: () async {
-                  await services.examStore.clear();
+                  await services.examGateway.discard(attemptId);
                   if (context.mounted) Navigator.of(context).pop();
                 },
-                child: const Text('Close and clear this attempt'),
+                child: const Text('Close'),
               ),
             ],
           );

@@ -1,0 +1,169 @@
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+import 'package:pte_core/pte_core.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../content/api_content_repository.dart';
+import '../../content/item.dart';
+import 'exam_gateway.dart';
+
+/// Exam Mode with the server as the authority for order and time.
+///
+/// Network-retry safety: the idempotency key for an answer is derived from
+/// (attempt, seq), so resending the same answer after a timeout can't create
+/// a second response.
+class ApiExamGateway implements ExamGateway {
+  ApiExamGateway({
+    required this.baseUrl,
+    required this.token,
+    required this.prefs,
+    required this.clock,
+    http.Client? client,
+  }) : _http = client ?? http.Client();
+
+  final Uri baseUrl;
+  final TokenProvider token;
+  final SharedPreferences prefs;
+  final DateTime Function() clock;
+  final http.Client _http;
+
+  static const _lastKey = 'exam.remote_last_submitted';
+
+  Future<Object?> _call(
+    String method,
+    String path, {
+    Object? body,
+    Map<String, String> extra = const {},
+  }) async {
+    final req = http.Request(method, baseUrl.resolve(path))
+      ..headers.addAll({
+        'Authorization': 'Bearer ${await token()}',
+        'Content-Type': 'application/json',
+        ...extra,
+      });
+    if (body != null) req.body = jsonEncode(body);
+    final res = await http.Response.fromStream(await _http.send(req));
+    if (res.statusCode == 409) {
+      throw ExamRejected(_detail(res));
+    }
+    if (res.statusCode >= 300) {
+      throw ApiException(res.statusCode, _detail(res));
+    }
+    return jsonDecode(utf8.decode(res.bodyBytes));
+  }
+
+  String _detail(http.Response r) {
+    try {
+      return '${(jsonDecode(r.body) as Map)['detail']}';
+    } on Object {
+      return r.body;
+    }
+  }
+
+  ExamView _view(Map<String, dynamic> j) {
+    final cur = j['current'] as Map<String, dynamic>?;
+    final submitted = j['status'] != 'in_progress';
+    if (submitted) prefs.setString(_lastKey, j['id'] as String);
+    return ExamView(
+      attemptId: j['id'] as String,
+      submitted: submitted,
+      totalItems: j['total_items'] as int,
+      currentSeq: cur?['seq'] as int?,
+      currentItem: cur == null
+          ? null
+          : Item(
+              id: '${j['id']}-${cur['seq']}',
+              type: TaskType.values.byName(cur['task_type'] as String),
+              version: 1,
+              topic: '',
+              content: (cur['content'] as Map).cast<String, Object?>(),
+            ),
+      sectionRemaining: Duration(
+        seconds: j['section_remaining_seconds'] as int,
+      ),
+      observedAt: clock(),
+    );
+  }
+
+  @override
+  Future<ExamView?> active() async {
+    final j = await _call('GET', '/v1/exam-attempts/active');
+    return j == null ? null : _view(j as Map<String, dynamic>);
+  }
+
+  @override
+  Future<String?> lastSubmittedAttemptId() async => prefs.getString(_lastKey);
+
+  @override
+  Future<ExamView> start() async {
+    final forms = (await _call('GET', '/v1/exam-attempts/forms') as List)
+        .cast<Map<String, dynamic>>();
+    if (forms.isEmpty) throw ExamRejected('No mock test is available yet.');
+    final j = await _call(
+      'POST',
+      '/v1/exam-attempts?test_form_id=${forms.first['id']}',
+    );
+    return _view(j as Map<String, dynamic>);
+  }
+
+  @override
+  Future<ExamView> refresh(String attemptId) async => _view(
+    await _call('GET', '/v1/exam-attempts/$attemptId') as Map<String, dynamic>,
+  );
+
+  @override
+  Future<ExamView> submit(
+    String attemptId,
+    int seq,
+    Map<String, Object?> r,
+  ) async => _view(
+    await _call(
+      'POST',
+      '/v1/exam-attempts/$attemptId/responses',
+      body: {'seq': seq, 'response': r},
+      extra: {'Idempotency-Key': '$attemptId-$seq'},
+    ) as Map<String, dynamic>,
+  );
+
+  @override
+  Future<ExamView> finish(String attemptId) async => _view(
+    await _call('POST', '/v1/exam-attempts/$attemptId/finish')
+        as Map<String, dynamic>,
+  );
+
+  @override
+  Future<ExamReport> report(String attemptId) async {
+    final j = await _call(
+      'GET',
+      '/v1/exam-attempts/$attemptId/report',
+    ) as Map<String, dynamic>;
+    final rows = <ReportRow>[
+      for (final r in (j['items'] as List).cast<Map<String, dynamic>>())
+        ReportRow(
+          seq: r['seq'] as int,
+          type: TaskType.values.byName(r['task_type'] as String),
+          answered: r['answered'] as bool,
+          points: r['points'] as int,
+          maxPoints: r['max_points'] as int?,
+          incomplete: r['incomplete'] as bool,
+          item: Item(
+            id: '$attemptId-${r['seq']}',
+            type: TaskType.values.byName(r['task_type'] as String),
+            version: 1,
+            topic: '',
+            content: const {},
+            explanation: (r['explanation'] as Map?)?.cast<String, Object?>(),
+          ),
+        ),
+    ];
+    return ExamReport(rows, j['notice'] as String);
+  }
+
+  @override
+  Future<void> discard(String attemptId) async {
+    // Server attempts are kept: they are the audit record. Only the local
+    // pointer to the last report is cleared.
+    await prefs.remove(_lastKey);
+  }
+}

@@ -1,0 +1,268 @@
+import 'package:pte_core/pte_core.dart';
+
+import '../../content/content_repository.dart';
+import '../../content/item.dart';
+import '../../scoring/item_scorer.dart';
+import 'exam_store.dart';
+
+/// What the exam screen needs to render at a given moment.
+class ExamView {
+  const ExamView({
+    required this.attemptId,
+    required this.submitted,
+    required this.totalItems,
+    required this.currentSeq,
+    required this.currentItem,
+    required this.sectionRemaining,
+    required this.observedAt,
+  });
+
+  final String attemptId;
+  final bool submitted;
+  final int totalItems;
+  final int? currentSeq;
+
+  /// Exam-safe item (no answer key, model answer or explanation).
+  final Item? currentItem;
+
+  /// Section time left when this view was produced.
+  final Duration sectionRemaining;
+
+  /// Local time when this view was produced. Used to count down between
+  /// server round trips.
+  final DateTime observedAt;
+
+  Duration remainingAt(DateTime now) {
+    final left = sectionRemaining - now.difference(observedAt);
+    return left.isNegative ? Duration.zero : left;
+  }
+}
+
+class ReportRow {
+  const ReportRow({
+    required this.seq,
+    required this.type,
+    required this.answered,
+    required this.points,
+    required this.maxPoints,
+    required this.incomplete,
+    this.item,
+    this.localScore,
+  });
+  final int seq;
+  final TaskType type;
+  final bool answered;
+  final int points;
+  final int? maxPoints;
+
+  /// True when only part of the item could be scored (e.g. SWT Form only).
+  final bool incomplete;
+
+  /// Full item with explanation. Review is allowed after the exam.
+  final Item? item;
+  final LocalScore? localScore;
+}
+
+class ExamReport {
+  const ExamReport(this.rows, this.notice);
+  final List<ReportRow> rows;
+  final String notice;
+  int get unanswered => rows.where((r) => !r.answered).length;
+}
+
+/// The rule violation was reported by the authority (local engine or server).
+class ExamRejected implements Exception {
+  ExamRejected(this.message);
+  final String message;
+  @override
+  String toString() => 'ExamRejected: $message';
+}
+
+/// Where the exam runs. [LocalExamGateway] runs offline on the device, and
+/// `ApiExamGateway` makes the server the authority (docs/02 §5). The screens
+/// work the same with either.
+abstract interface class ExamGateway {
+  /// The in-progress attempt, if any (for "Resume").
+  Future<ExamView?> active();
+
+  /// The last finished attempt, if it is still stored, so its report can be shown.
+  Future<String?> lastSubmittedAttemptId();
+  Future<ExamView> start();
+  Future<ExamView> refresh(String attemptId);
+  Future<ExamView> submit(String attemptId, int seq, Map<String, Object?> r);
+  Future<ExamView> finish(String attemptId);
+  Future<ExamReport> report(String attemptId);
+  Future<void> discard(String attemptId);
+}
+
+/// Offline implementation on top of `pte_core`'s [ExamSession].
+class LocalExamGateway implements ExamGateway {
+  LocalExamGateway({
+    required this.content,
+    required this.store,
+    required this.clock,
+  });
+
+  final ContentRepository content;
+  final ExamStore store;
+  final DateTime Function() clock;
+
+  static const _notice =
+      'No 10-90 estimate is shown yet. Score estimates need our calibration '
+      'model, which is still being validated. Scores in this app are '
+      'unofficial and are not Pearson scores.';
+
+  Future<ExamView> _view(ExamSession s) async {
+    final c = s.current;
+    final item = c == null ? null : await content.byId(c.itemId);
+    return ExamView(
+      attemptId: s.attemptId,
+      submitted: s.status == ExamStatus.submitted,
+      totalItems: s.slots.length,
+      currentSeq: c?.seq,
+      currentItem: item?.forExam(),
+      sectionRemaining: s.remainingInSection(clock()),
+      observedAt: clock(),
+    );
+  }
+
+  ExamSession _load(String attemptId) {
+    final s = store.load();
+    if (s == null || s.attemptId != attemptId) {
+      throw ExamRejected('attempt not found');
+    }
+    return s;
+  }
+
+  @override
+  Future<ExamView?> active() async {
+    final s = store.load();
+    if (s == null) return null;
+    if (s.enforceDeadlines(clock())) await store.save(s);
+    return s.status == ExamStatus.inProgress ? _view(s) : null;
+  }
+
+  @override
+  Future<String?> lastSubmittedAttemptId() async {
+    final s = store.load();
+    return s != null && s.status == ExamStatus.submitted ? s.attemptId : null;
+  }
+
+  @override
+  Future<ExamView> start() async {
+    final s = buildMiniMock(
+      await content.allItems(),
+      'local-${clock().millisecondsSinceEpoch}',
+    )..start(clock());
+    await store.save(s);
+    return _view(s);
+  }
+
+  @override
+  Future<ExamView> refresh(String attemptId) async {
+    final s = _load(attemptId);
+    if (s.enforceDeadlines(clock())) {
+      await store.clearDraft();
+      await store.save(s);
+    }
+    return _view(s);
+  }
+
+  @override
+  Future<ExamView> submit(
+    String attemptId,
+    int seq,
+    Map<String, Object?> r,
+  ) async {
+    final s = _load(attemptId);
+    try {
+      s.submitCurrent(seq, r, clock());
+    } on ExamRuleViolation catch (e) {
+      await store.save(s);
+      throw ExamRejected(e.message);
+    } finally {
+      await store.clearDraft();
+    }
+    await store.save(s);
+    return _view(s);
+  }
+
+  @override
+  Future<ExamView> finish(String attemptId) async {
+    final s = _load(attemptId)..finish();
+    await store.save(s);
+    return _view(s);
+  }
+
+  @override
+  Future<ExamReport> report(String attemptId) async {
+    final s = _load(attemptId);
+    final rows = <ReportRow>[];
+    for (final slot in s.slots) {
+      final item = await content.byId(slot.itemId);
+      final resp = s.responses[slot.seq];
+      final sc = item == null || resp == null ? null : scoreLocally(item, resp);
+      final maxPts = item == null
+          ? null
+          : sc?.objective?.maxPoints ?? sc?.form?.maxBand ?? _emptyMax(item);
+      rows.add(
+        ReportRow(
+          seq: slot.seq,
+          type: slot.type,
+          answered: resp != null,
+          points: sc?.objective?.points ?? sc?.form?.band ?? 0,
+          maxPoints: maxPts,
+          incomplete: sc?.form != null,
+          item: item,
+          localScore: sc,
+        ),
+      );
+    }
+    return ExamReport(rows, _notice);
+  }
+
+  int? _emptyMax(Item item) {
+    try {
+      final sc = scoreLocally(item, const {});
+      return sc.objective?.maxPoints ?? sc.form?.maxBand;
+    } on Object {
+      return null;
+    }
+  }
+
+  @override
+  Future<void> discard(String attemptId) => store.clear();
+}
+
+/// Builds the demo mini mock from the items available on the device.
+///
+/// It is not a full-length test. Full mocks need audio tasks (Phase 2) and
+/// the blueprint service (Phase 9). Section allowances are demo values:
+/// Part 1 is the 10 min SWT window, and Reading uses a shortened 12 min.
+ExamSession buildMiniMock(List<Item> items, String attemptId) {
+  final ordered = [...items]
+    ..sort((a, b) => a.type.index.compareTo(b.type.index));
+  final usable = ordered
+      .where(
+        (i) =>
+            i.type == TaskType.summarizeWrittenText ||
+            i.spec.section == Section.reading,
+      )
+      .toList();
+  return ExamSession(
+    attemptId: attemptId,
+    slots: [
+      for (var i = 0; i < usable.length; i++)
+        ExamSlot(
+          seq: i,
+          itemId: usable[i].id,
+          type: usable[i].type,
+          section: usable[i].spec.section,
+        ),
+    ],
+    sectionDurations: const {
+      Section.speakingWriting: Duration(minutes: 10),
+      Section.reading: Duration(minutes: 12),
+    },
+  );
+}

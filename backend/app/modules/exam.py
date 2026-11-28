@@ -118,6 +118,42 @@ def _view(db: Session, a: ExamAttempt, slots, e: EngineState, now: datetime) -> 
     )
 
 
+@attempts.get("/forms")
+def available_forms(
+    _: Principal = Depends(get_principal), db: Session = Depends(get_db)
+) -> list[dict]:
+    """Mock tests a student can start."""
+    out = []
+    for f in db.scalars(select(TestForm).order_by(TestForm.created_at)):
+        out.append(
+            {
+                "id": str(f.id),
+                "name": f.name,
+                "total_items": len(_slots(db, f.id)),
+                "section_seconds": f.section_seconds,
+            }
+        )
+    return out
+
+
+@attempts.get("/active")
+def active_attempt(
+    p: Principal = Depends(get_principal),
+    db: Session = Depends(get_db),
+    now: datetime = Depends(utcnow),
+) -> AttemptOut | None:
+    """The student's newest in-progress attempt, if any (used to resume)."""
+    a = db.scalar(
+        select(ExamAttempt)
+        .where(ExamAttempt.user_id == p.user_id, ExamAttempt.status == "in_progress")
+        .order_by(ExamAttempt.started_at.desc())
+        .limit(1)
+    )
+    if a is None:
+        return None
+    return resume(a.id, p, db, now)
+
+
 @attempts.post("", status_code=201)
 def start(
     test_form_id: uuid.UUID,

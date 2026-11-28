@@ -25,7 +25,9 @@
 | Consent ledger (append-only, latest wins) and profile locales | **Done** | `test_me_and_engine.py` |
 | App ↔ API: `ApiContentRepository` (practice items from the server; unknown future task types skipped safely), CORS with explicit origins | **Done** | `api_content_repository_test.dart`; **real browser E2E**: Flutter web → API → Postgres loaded the 7 seeded items |
 
-**Test totals:** `pte_core` 140, `pte_app` 19, backend 95, all passing. Analyzers and ruff are clean.
+| **Exam Mode ↔ server:** `ExamGateway` interface. `LocalExamGateway` runs offline; `ApiExamGateway` makes the server the authority (local countdown between calls, refresh at zero, deterministic idempotency keys, offline banner, draft kept on device). New endpoints `GET /v1/exam-attempts/forms` and `/active` | **Done** | `api_exam_gateway_test.dart` (6), backend `test_forms_listing_and_active_attempt`; **real browser E2E**: start on server → answer SWT → reload page (crash) → Resume returned to Q2 with the Reading clock from the server → answer stored in Postgres with key `attempt-seq` → report: SWT Form 1/1 flagged incomplete, `estimate: null` |
+
+**Test totals:** `pte_core` 140, `pte_app` 25, backend 96, all passing. Analyzers and ruff are clean.
 
 ## Bugs found and fixed during testing
 
@@ -40,9 +42,6 @@
 
 ## Not done yet (honest list)
 
-- **Exam Mode in the app still runs on the local engine.** The server exam API exists
-  and is tested, but the app doesn't call it yet. Next unit: an `ExamGateway`
-  interface with local and API implementations.
 - Backend gaps: rate limiting, account deletion workflow, audio upload (pre-signed URLs),
   admin list/search endpoints, real identity provider configuration.
 - **Phase 1 status:** the acceptance criteria in docs/07 are met *except* "app builds

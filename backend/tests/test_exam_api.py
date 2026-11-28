@@ -139,3 +139,17 @@ def test_scores_are_append_only_in_database(client, clock, form_id):
             {"u": uid},
         )
         c.execute(text("UPDATE consent_record SET granted=false"))
+
+
+def test_forms_listing_and_active_attempt(client, clock, form_id):
+    forms = client.get("/v1/exam-attempts/forms", headers=STUDENT).json()
+    assert [f["total_items"] for f in forms] == [3]
+    assert client.get("/v1/exam-attempts/active", headers=STUDENT).json() is None
+    a = start(client, form_id)
+    act = client.get("/v1/exam-attempts/active", headers=STUDENT).json()
+    assert act["id"] == a["id"] and act["current"]["seq"] == 0
+    assert client.get("/v1/exam-attempts/active", headers=OTHER_STUDENT).json() is None
+    clock.advance(hours=3)  # everything expires -> no longer active
+    act = client.get("/v1/exam-attempts/active", headers=STUDENT).json()
+    assert act["status"] == "submitted"
+    assert client.get("/v1/exam-attempts/active", headers=STUDENT).json() is None

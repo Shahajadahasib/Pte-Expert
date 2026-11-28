@@ -1,0 +1,293 @@
+"""Examination Mode API. The server is the authority for order and time."""
+
+from __future__ import annotations
+
+import uuid
+from datetime import datetime
+
+from fastapi import APIRouter, Depends, Header, HTTPException
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from ..auth import Principal, get_principal, require_roles, utcnow
+from ..db import get_db
+from ..models import ExamAttempt, Item, ItemResponse, ItemScore, ItemVersion, TestForm, TestFormItem
+from ..scoring.dispatch import NotScorableHere, score
+from ..spec import SECTION_ORDER, TASK_ORDER, TASK_SECTION
+from .exam_engine import EngineState, ExamRuleViolation
+from .schemas import AttemptOut, ExamItemOut, ExamResponseIn, TestFormCreate
+
+forms = APIRouter(prefix="/v1/admin/test-forms", tags=["admin: test forms"])
+attempts = APIRouter(prefix="/v1/exam-attempts", tags=["exam"])
+reviewer = require_roles("content_reviewer")
+
+
+@forms.post("", status_code=201)
+def create_form(
+    body: TestFormCreate,
+    _: Principal = Depends(reviewer),
+    db: Session = Depends(get_db),
+) -> dict:
+    rows: list[tuple[Item, ItemVersion]] = []
+    for iid in body.item_ids:
+        item = db.get(Item, iid)
+        if item is None or item.status != "published":
+            raise HTTPException(422, f"item {iid} is not published")
+        rows.append((item, db.get(ItemVersion, item.current_version_id)))
+    order = [TASK_ORDER[i.task_type] for i, _ in rows]
+    if order != sorted(order):
+        raise HTTPException(422, "items must follow the official task order")
+    sections = {TASK_SECTION[i.task_type] for i, _ in rows}
+    missing = [s for s in sections if body.section_seconds.get(s, 0) <= 0]
+    if missing or not rows:
+        raise HTTPException(422, f"positive section_seconds required for {missing}")
+    form = TestForm(
+        name=body.name,
+        section_seconds={s: body.section_seconds[s] for s in SECTION_ORDER if s in sections},
+    )
+    db.add(form)
+    db.flush()
+    for seq, (item, iv) in enumerate(rows):
+        db.add(
+            TestFormItem(
+                test_form_id=form.id,
+                seq=seq,
+                section=TASK_SECTION[item.task_type],
+                item_version_id=iv.id,
+            )
+        )
+    db.commit()
+    return {"id": str(form.id), "items": len(rows)}
+
+
+def _slots(db: Session, form_id: uuid.UUID) -> list[TestFormItem]:
+    return list(
+        db.scalars(
+            select(TestFormItem)
+            .where(TestFormItem.test_form_id == form_id)
+            .order_by(TestFormItem.seq)
+        )
+    )
+
+
+def _engine(a: ExamAttempt, slots: list[TestFormItem], form: TestForm) -> EngineState:
+    return EngineState(
+        sections=[s.section for s in slots],
+        section_seconds=form.section_seconds,
+        current_seq=a.current_seq,
+        deadlines={k: datetime.fromisoformat(v) for k, v in a.section_deadlines.items()},
+        submitted=a.status != "in_progress",
+    )
+
+
+def _save(a: ExamAttempt, e: EngineState, now: datetime) -> None:
+    a.current_seq = e.current_seq
+    a.section_deadlines = {k: v.isoformat() for k, v in e.deadlines.items()}
+    if e.submitted and a.status == "in_progress":
+        a.status = "submitted"
+        a.submitted_at = now
+
+
+def _load(db: Session, attempt_id: uuid.UUID, p: Principal):
+    a = db.get(ExamAttempt, attempt_id)
+    # Same 404 for missing and foreign attempts (no existence leak).
+    if a is None or a.user_id != p.user_id:
+        raise HTTPException(404, "not found")
+    form = db.get(TestForm, a.test_form_id)
+    slots = _slots(db, form.id)
+    return a, form, slots
+
+
+def _view(db: Session, a: ExamAttempt, slots, e: EngineState, now: datetime) -> AttemptOut:
+    current = None
+    if not e.submitted:
+        slot = slots[e.current_seq]
+        iv = db.get(ItemVersion, slot.item_version_id)
+        item = db.get(Item, iv.item_id)
+        current = ExamItemOut(
+            seq=slot.seq, task_type=item.task_type, section=slot.section, content=iv.content
+        )
+    return AttemptOut(
+        id=a.id,
+        status=a.status,
+        total_items=len(slots),
+        current=current,
+        section_remaining_seconds=int(e.remaining(now).total_seconds()),
+        server_time=now,
+    )
+
+
+@attempts.post("", status_code=201)
+def start(
+    test_form_id: uuid.UUID,
+    p: Principal = Depends(get_principal),
+    db: Session = Depends(get_db),
+    now: datetime = Depends(utcnow),
+) -> AttemptOut:
+    form = db.get(TestForm, test_form_id)
+    if form is None:
+        raise HTTPException(404, "not found")
+    slots = _slots(db, form.id)
+    a = ExamAttempt(user_id=p.user_id, test_form_id=form.id, started_at=now)
+    e = EngineState(sections=[s.section for s in slots], section_seconds=form.section_seconds)
+    e.start(now)
+    _save(a, e, now)
+    db.add(a)
+    db.commit()
+    return _view(db, a, slots, e, now)
+
+
+@attempts.get("/{attempt_id}")
+def resume(
+    attempt_id: uuid.UUID,
+    p: Principal = Depends(get_principal),
+    db: Session = Depends(get_db),
+    now: datetime = Depends(utcnow),
+) -> AttemptOut:
+    a, form, slots = _load(db, attempt_id, p)
+    e = _engine(a, slots, form)
+    if e.enforce_deadlines(now):
+        _save(a, e, now)
+        db.commit()
+    return _view(db, a, slots, e, now)
+
+
+@attempts.post("/{attempt_id}/responses")
+def answer(
+    attempt_id: uuid.UUID,
+    body: ExamResponseIn,
+    idempotency_key: str = Header(max_length=80),
+    p: Principal = Depends(get_principal),
+    db: Session = Depends(get_db),
+    now: datetime = Depends(utcnow),
+) -> AttemptOut:
+    a, form, slots = _load(db, attempt_id, p)
+    prior = db.scalar(
+        select(ItemResponse).where(
+            ItemResponse.user_id == p.user_id, ItemResponse.idempotency_key == idempotency_key
+        )
+    )
+    e = _engine(a, slots, form)
+    if prior is not None:  # network retry of an already-accepted answer
+        return _view(db, a, slots, e, now)
+    try:
+        e.accept(body.seq, now)
+    except ExamRuleViolation as ex:
+        _save(a, e, now)
+        db.commit()
+        raise HTTPException(409, str(ex)) from ex
+    db.add(
+        ItemResponse(
+            attempt_id=a.id,
+            user_id=p.user_id,
+            item_version_id=slots[body.seq].item_version_id,
+            seq=body.seq,
+            mode="exam",
+            response=body.response,
+            idempotency_key=idempotency_key,
+        )
+    )
+    _save(a, e, now)
+    try:
+        db.commit()
+    except IntegrityError as ex:
+        db.rollback()
+        raise HTTPException(409, "response already recorded") from ex
+    return _view(db, a, slots, e, now)
+
+
+@attempts.post("/{attempt_id}/finish")
+def finish(
+    attempt_id: uuid.UUID,
+    p: Principal = Depends(get_principal),
+    db: Session = Depends(get_db),
+    now: datetime = Depends(utcnow),
+) -> AttemptOut:
+    a, form, slots = _load(db, attempt_id, p)
+    e = _engine(a, slots, form)
+    e.enforce_deadlines(now)
+    e.submitted = True
+    _save(a, e, now)
+    db.commit()
+    return _view(db, a, slots, e, now)
+
+
+@attempts.get("/{attempt_id}/report")
+def report(
+    attempt_id: uuid.UUID,
+    p: Principal = Depends(get_principal),
+    db: Session = Depends(get_db),
+    now: datetime = Depends(utcnow),
+) -> dict:
+    a, form, slots = _load(db, attempt_id, p)
+    e = _engine(a, slots, form)
+    if e.enforce_deadlines(now):
+        _save(a, e, now)
+        db.commit()
+    if a.status == "in_progress":
+        raise HTTPException(409, "attempt still in progress")
+    if a.status == "submitted":
+        _score_attempt(db, a)
+    rows = []
+    for slot in slots:
+        iv = db.get(ItemVersion, slot.item_version_id)
+        item = db.get(Item, iv.item_id)
+        resp = db.scalar(
+            select(ItemResponse).where(
+                ItemResponse.attempt_id == a.id, ItemResponse.seq == slot.seq
+            )
+        )
+        sc = (
+            db.scalar(
+                select(ItemScore)
+                .where(ItemScore.response_id == resp.id)
+                .order_by(ItemScore.created_at.desc())
+                .limit(1)
+            )
+            if resp
+            else None
+        )
+        rows.append(
+            {
+                "seq": slot.seq,
+                "task_type": item.task_type,
+                "answered": resp is not None,
+                "points": sc.points if sc else 0,
+                "max_points": sc.max_points if sc else None,
+                "incomplete": bool(sc and sc.details.get("incomplete")),
+                "rules_version": sc.rules_version if sc else None,
+                # Review content is allowed after the exam.
+                "explanation": iv.explanation,
+            }
+        )
+    return {
+        "attempt_id": str(a.id),
+        "status": a.status,
+        "items": rows,
+        "estimate": None,
+        "notice": "No 10-90 estimate yet: the calibration model is not validated. "
+        "Scores here are unofficial and are not Pearson scores.",
+    }
+
+
+def _score_attempt(db: Session, a: ExamAttempt) -> None:
+    responses = db.scalars(select(ItemResponse).where(ItemResponse.attempt_id == a.id))
+    for r in responses:
+        iv = db.get(ItemVersion, r.item_version_id)
+        item = db.get(Item, iv.item_id)
+        try:
+            result = score(item.task_type, iv.answer_key, r.response)
+        except NotScorableHere:
+            continue  # queued for the AI pipeline in later phases
+        except (KeyError, TypeError, ValueError):
+            result = {
+                "points": 0,
+                "max_points": 0,
+                "gated": False,
+                "details": {"error": "malformed response"},
+                "rules_version": "n/a",
+            }
+        db.add(ItemScore(response_id=r.id, **result))
+    a.status = "scored"
+    db.commit()

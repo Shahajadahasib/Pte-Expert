@@ -1,0 +1,245 @@
+{
+ "_comment": "Shared Form-rule vectors. Run by pte_core (Dart) and backend (Python). 'generate' means count repetitions of the word 'word' joined by spaces, followed by suffix.",
+ "version": "form-1.0.0",
+ "cases": [
+  {
+   "name": "swt 4 words",
+   "task": "swt",
+   "generate": {
+    "count": 4,
+    "suffix": "."
+   },
+   "band": 0
+  },
+  {
+   "name": "swt 5 words",
+   "task": "swt",
+   "generate": {
+    "count": 5,
+    "suffix": "."
+   },
+   "band": 1
+  },
+  {
+   "name": "swt 75 words",
+   "task": "swt",
+   "generate": {
+    "count": 75,
+    "suffix": "."
+   },
+   "band": 1
+  },
+  {
+   "name": "swt 76 words",
+   "task": "swt",
+   "generate": {
+    "count": 76,
+    "suffix": "."
+   },
+   "band": 0
+  },
+  {
+   "name": "we 119 words",
+   "task": "we",
+   "generate": {
+    "count": 119,
+    "suffix": "."
+   },
+   "band": 0
+  },
+  {
+   "name": "we 120 words",
+   "task": "we",
+   "generate": {
+    "count": 120,
+    "suffix": "."
+   },
+   "band": 1
+  },
+  {
+   "name": "we 199 words",
+   "task": "we",
+   "generate": {
+    "count": 199,
+    "suffix": "."
+   },
+   "band": 1
+  },
+  {
+   "name": "we 200 words",
+   "task": "we",
+   "generate": {
+    "count": 200,
+    "suffix": "."
+   },
+   "band": 2
+  },
+  {
+   "name": "we 300 words",
+   "task": "we",
+   "generate": {
+    "count": 300,
+    "suffix": "."
+   },
+   "band": 2
+  },
+  {
+   "name": "we 301 words",
+   "task": "we",
+   "generate": {
+    "count": 301,
+    "suffix": "."
+   },
+   "band": 1
+  },
+  {
+   "name": "we 380 words",
+   "task": "we",
+   "generate": {
+    "count": 380,
+    "suffix": "."
+   },
+   "band": 1
+  },
+  {
+   "name": "we 381 words",
+   "task": "we",
+   "generate": {
+    "count": 381,
+    "suffix": "."
+   },
+   "band": 0
+  },
+  {
+   "name": "sst 39 words",
+   "task": "sst",
+   "generate": {
+    "count": 39,
+    "suffix": "."
+   },
+   "band": 0
+  },
+  {
+   "name": "sst 40 words",
+   "task": "sst",
+   "generate": {
+    "count": 40,
+    "suffix": "."
+   },
+   "band": 1
+  },
+  {
+   "name": "sst 49 words",
+   "task": "sst",
+   "generate": {
+    "count": 49,
+    "suffix": "."
+   },
+   "band": 1
+  },
+  {
+   "name": "sst 50 words",
+   "task": "sst",
+   "generate": {
+    "count": 50,
+    "suffix": "."
+   },
+   "band": 2
+  },
+  {
+   "name": "sst 70 words",
+   "task": "sst",
+   "generate": {
+    "count": 70,
+    "suffix": "."
+   },
+   "band": 2
+  },
+  {
+   "name": "sst 71 words",
+   "task": "sst",
+   "generate": {
+    "count": 71,
+    "suffix": "."
+   },
+   "band": 1
+  },
+  {
+   "name": "sst 100 words",
+   "task": "sst",
+   "generate": {
+    "count": 100,
+    "suffix": "."
+   },
+   "band": 1
+  },
+  {
+   "name": "sst 101 words",
+   "task": "sst",
+   "generate": {
+    "count": 101,
+    "suffix": "."
+   },
+   "band": 0
+  },
+  {
+   "name": "we 250 words",
+   "task": "we",
+   "generate": {
+    "count": 250,
+    "suffix": ""
+   },
+   "band": 0,
+   "issues": [
+    "noPunctuation"
+   ]
+  },
+  {
+   "name": "swt two sentences",
+   "task": "swt",
+   "text": "Trees cool cities. They also improve public health overall.",
+   "band": 0,
+   "issues": [
+    "notOneSentence"
+   ]
+  },
+  {
+   "name": "swt abbreviations not split",
+   "task": "swt",
+   "text": "Costs rose 2.5 times in the U.S. because of e.g. energy prices.",
+   "band": 1,
+   "issues": []
+  },
+  {
+   "name": "swt all caps",
+   "task": "swt",
+   "text": "TREES COOL CITIES AND HELP PEOPLE.",
+   "band": 0,
+   "issues": [
+    "allCapitals"
+   ]
+  },
+  {
+   "name": "swt no full stop is warning only",
+   "task": "swt",
+   "text": "Trees cool cities and help people",
+   "band": 1,
+   "issues": [],
+   "warnings": [
+    "missingTerminalPunctuation"
+   ]
+  },
+  {
+   "name": "hyphen and contraction count once",
+   "task": "count",
+   "text": "It's a well-known, long-term issue.",
+   "count": 5
+  },
+  {
+   "name": "numbers count",
+   "task": "count",
+   "text": "In 2024 about 35% of 1,200 people agreed",
+   "count": 9
+  }
+ ]
+}

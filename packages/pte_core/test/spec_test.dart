@@ -52,7 +52,10 @@ void main() {
 
   test('human content review list matches the Score Guide', () {
     expect(
-        taskSpecs.values.where((s) => s.humanContentReview).map((s) => s.type).toSet(),
+        taskSpecs.values
+            .where((s) => s.humanContentReview)
+            .map((s) => s.type)
+            .toSet(),
         {
           TaskType.describeImage,
           TaskType.retellLecture,

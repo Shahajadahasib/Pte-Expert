@@ -14,14 +14,15 @@ void main() {
       final rec = t.stateAt(s(26), firstVoiceAt: s(25.5), lastVoiceAt: s(26));
       expect(rec.phase, SpeakingPhase.recording);
       expect(rec.remainingInPhase, s(39));
-      final done = t.stateAt(s(65), firstVoiceAt: s(25.5), lastVoiceAt: s(64.9));
+      final done =
+          t.stateAt(s(65), firstVoiceAt: s(25.5), lastVoiceAt: s(64.9));
       expect(done.phase, SpeakingPhase.completed);
       expect(done.stopReason, StopReason.timeUp);
     });
 
     test('Retell Lecture: 3 s look, audio, 10 s prep, 40 s record', () {
-      final t = SpeakingTimeline.forTask(TaskType.retellLecture,
-          promptAudio: s(80));
+      final t =
+          SpeakingTimeline.forTask(TaskType.retellLecture, promptAudio: s(80));
       expect(t.stateAt(s(1)).phase, SpeakingPhase.leadIn);
       expect(t.stateAt(s(50)).phase, SpeakingPhase.promptAudio);
       expect(t.stateAt(s(85)).phase, SpeakingPhase.preparing);
@@ -30,8 +31,8 @@ void main() {
     });
 
     test('stops when no speech within 3 s of mic opening', () {
-      final t = SpeakingTimeline.forTask(TaskType.repeatSentence,
-          promptAudio: s(5));
+      final t =
+          SpeakingTimeline.forTask(TaskType.repeatSentence, promptAudio: s(5));
       expect(t.stateAt(s(7.9)).phase, SpeakingPhase.recording);
       final st = t.stateAt(s(8));
       expect(st.phase, SpeakingPhase.completed);
@@ -46,8 +47,7 @@ void main() {
 
     test('stops after 3 s of silence once speaking', () {
       final t = SpeakingTimeline.forTask(TaskType.describeImage);
-      expect(
-          t.stateAt(s(32.9), firstVoiceAt: s(26), lastVoiceAt: s(30)).phase,
+      expect(t.stateAt(s(32.9), firstVoiceAt: s(26), lastVoiceAt: s(30)).phase,
           SpeakingPhase.recording);
       final st = t.stateAt(s(33), firstVoiceAt: s(26), lastVoiceAt: s(30));
       expect(st.stopReason, StopReason.silenceAfterSpeech);
@@ -61,6 +61,7 @@ void main() {
 
   group('ExamSession', () {
     final t0 = DateTime.utc(2026, 1, 1, 9);
+    Duration m(int v) => Duration(minutes: v);
     ExamSession make() => ExamSession(
           attemptId: 'a1',
           slots: const [
@@ -85,52 +86,78 @@ void main() {
                 type: TaskType.writeFromDictation,
                 section: Section.listening),
           ],
-          sectionDeadlines: {
-            Section.speakingWriting: t0.add(const Duration(minutes: 10)),
-            Section.reading: t0.add(const Duration(minutes: 40)),
-            Section.listening: t0.add(const Duration(minutes: 70)),
+          sectionDurations: {
+            Section.speakingWriting: m(10),
+            Section.reading: m(30),
+            Section.listening: m(30),
           },
-        );
+        )..start(t0);
+
+    test('cannot answer before start', () {
+      final e = ExamSession(attemptId: 'x', slots: const [
+        ExamSlot(
+            seq: 0,
+            itemId: 'i',
+            type: TaskType.writeEssay,
+            section: Section.speakingWriting),
+      ], sectionDurations: {
+        Section.speakingWriting: m(20)
+      });
+      expect(e.current, isNull);
+      expect(
+          () => e.submitCurrent(0, {}, t0), throwsA(isA<ExamRuleViolation>()));
+    });
 
     test('answers strictly in order; no going back', () {
       final e = make();
       e.submitCurrent(0, {'text': 'x'}, t0);
       expect(() => e.submitCurrent(0, {'text': 'again'}, t0),
           throwsA(isA<ExamRuleViolation>()));
-      expect(() => e.submitCurrent(2, {}, t0),
-          throwsA(isA<ExamRuleViolation>()));
+      expect(
+          () => e.submitCurrent(2, {}, t0), throwsA(isA<ExamRuleViolation>()));
       expect(e.current!.seq, 1);
     });
 
-    test('expired section skips its remaining items', () {
+    test('section clock starts when the section is reached', () {
       final e = make();
-      e.submitCurrent(0, {}, t0);
-      e.submitCurrent(1, {}, t0.add(const Duration(minutes: 11)));
-      e.enforceDeadlines(t0.add(const Duration(minutes: 41)));
-      expect(e.current!.seq, 3);
-      expect(e.unanswered, [2, 3]);
+      e.submitCurrent(0, {}, t0.add(m(4)));
+      expect(e.sectionDeadlines[Section.reading], t0.add(m(34)));
+      expect(e.remainingInSection(t0.add(m(4))), m(30));
+      expect(e.sectionDeadlines.containsKey(Section.listening), isFalse);
     });
 
-    test('auto-submits when last deadline passes', () {
+    test('expired section skips its remaining items; next starts at deadline',
+        () {
+      final e = make();
+      e.submitCurrent(0, {}, t0);
+      e.submitCurrent(1, {}, t0.add(m(5)));
+      e.enforceDeadlines(t0.add(m(45)));
+      expect(e.current!.seq, 3);
+      expect(e.unanswered, [2, 3]);
+      expect(e.sectionDeadlines[Section.listening], t0.add(m(60)));
+    });
+
+    test('long offline gap auto-submits through every section', () {
       final e = make();
       e.enforceDeadlines(t0.add(const Duration(hours: 2)));
       expect(e.status, ExamStatus.submitted);
       expect(e.current, isNull);
       expect(e.unanswered, [0, 1, 2, 3]);
-      expect(() => e.submitCurrent(0, {}, t0),
-          throwsA(isA<ExamRuleViolation>()));
+      expect(
+          () => e.submitCurrent(0, {}, t0), throwsA(isA<ExamRuleViolation>()));
     });
 
     test('late submission after deadline is rejected', () {
       final e = make();
-      expect(
-          () => e.submitCurrent(0, {}, t0.add(const Duration(minutes: 10))),
+      expect(() => e.submitCurrent(0, {}, t0.add(m(10))),
           throwsA(isA<ExamRuleViolation>()));
     });
 
-    test('remaining time never negative', () {
-      final e = make();
-      expect(e.remainingInSection(t0), const Duration(minutes: 10));
+    test('finish ends the attempt early', () {
+      final e = make()..submitCurrent(0, {}, t0);
+      e.finish();
+      expect(e.status, ExamStatus.submitted);
+      expect(e.unanswered, [1, 2, 3]);
     });
 
     test('survives JSON round trip (crash recovery)', () {
@@ -139,8 +166,9 @@ void main() {
           (jsonDecode(jsonEncode(e.toJson())) as Map).cast<String, Object?>());
       expect(restored.current!.seq, 1);
       expect(restored.responses[0], {'text': 'summary'});
-      expect(restored.sectionDeadlines[Section.listening],
-          e.sectionDeadlines[Section.listening]);
+      expect(restored.sectionDeadlines[Section.reading],
+          e.sectionDeadlines[Section.reading]);
+      expect(restored.sectionDurations, e.sectionDurations);
     });
   });
 }

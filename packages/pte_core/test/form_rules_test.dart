@@ -1,8 +1,7 @@
 import 'package:pte_core/pte_core.dart';
 import 'package:test/test.dart';
 
-String nWords(int n, {String word = 'word'}) =>
-    List.filled(n, word).join(' ');
+String nWords(int n, {String word = 'word'}) => List.filled(n, word).join(' ');
 
 void main() {
   group('word counting', () {
@@ -61,15 +60,17 @@ void main() {
       119: 0, 120: 1, 199: 1, 200: 2, 300: 2, 301: 1, 380: 1, 381: 0, //
     };
     cases.forEach((n, band) {
-      test('$n words -> $band', () => expect(writeEssayForm(essay(n)).band, band));
+      test('$n words -> $band',
+          () => expect(writeEssayForm(essay(n)).band, band));
     });
     test('no punctuation -> 0', () {
       expect(writeEssayForm(nWords(250)).issues,
           contains(FormIssue.noPunctuation));
     });
     test('bullets only -> 0', () {
-      final text = List.generate(
-          60, (i) => '- point number $i is listed here, briefly.').join('\n');
+      final text =
+          List.generate(60, (i) => '- point number $i is listed here, briefly.')
+              .join('\n');
       expect(writeEssayForm(text).issues, contains(FormIssue.bulletsOnly));
     });
   });

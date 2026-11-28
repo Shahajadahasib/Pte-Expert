@@ -10,8 +10,7 @@ void main() {
     });
     test('counts replacement, omission and insertion each as one error', () {
       final a = alignWords(
-          reference: ref,
-          spoken: 'So the lecture will be moving to the hall');
+          reference: ref, spoken: 'So the lecture will be moving to the hall');
       expect(a.substitutions, 1); // moved -> moving
       expect(a.omissions, 1); // main
       expect(a.insertions, 1); // so
@@ -19,7 +18,8 @@ void main() {
     });
     test('fillers are ignored', () {
       final a = alignWords(
-          reference: ref, spoken: 'um the lecture uh will be moved to the main hall');
+          reference: ref,
+          spoken: 'um the lecture uh will be moved to the main hall');
       expect(a.errors, 0);
     });
     test('equal-cost alignments still give the same error count', () {
@@ -62,8 +62,7 @@ void main() {
       expect(repeatSentenceContentBand(reference: ref, spoken: ''), 0);
     });
     test('out-of-order words do not count as in sequence', () {
-      expect(
-          wordsInSequence(reference: 'a b c d', spoken: 'd c b a'), 1);
+      expect(wordsInSequence(reference: 'a b c d', spoken: 'd c b a'), 1);
     });
   });
 }

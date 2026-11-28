@@ -6,7 +6,16 @@ const String speechContentRulesVersion = 'speech-content-1.0.0';
 /// filled or unfilled pauses, leading or trailing material are ignored in the
 /// scoring of content" (Repeat Sentence). [EXPERIMENTAL] list.
 const Set<String> fillerTokens = {
-  'um', 'uh', 'erm', 'er', 'ah', 'eh', 'hmm', 'mm', 'uhm', 'umm',
+  'um',
+  'uh',
+  'erm',
+  'er',
+  'ah',
+  'eh',
+  'hmm',
+  'mm',
+  'uhm',
+  'umm',
 };
 
 enum AlignOp { match, substitution, omission, insertion }
@@ -21,8 +30,8 @@ class AlignedWord {
   String toString() => '${op.name}(${reference ?? '-'}|${spoken ?? '-'})';
 }
 
-class Alignment {
-  const Alignment(this.words);
+class WordAlignment {
+  const WordAlignment(this.words);
   final List<AlignedWord> words;
 
   int count(AlignOp op) => words.where((w) => w.op == op).length;
@@ -41,7 +50,7 @@ List<String> _clean(String text) =>
 
 /// Word-level Levenshtein alignment of [spoken] against [reference].
 /// Ties prefer match, then substitution, then omission, then insertion.
-Alignment alignWords({required String reference, required String spoken}) {
+WordAlignment alignWords({required String reference, required String spoken}) {
   final r = _clean(reference);
   final s = _clean(spoken);
   final n = r.length, m = s.length;
@@ -79,15 +88,15 @@ Alignment alignWords({required String reference, required String spoken}) {
       }
     }
     if (i > 0 && d[i][j] == d[i - 1][j] + 1) {
-      out.add(AlignedWord(AlignOp.omission,
-          reference: r[i - 1], refIndex: i - 1));
+      out.add(
+          AlignedWord(AlignOp.omission, reference: r[i - 1], refIndex: i - 1));
       i--;
     } else {
       out.add(AlignedWord(AlignOp.insertion, spoken: s[j - 1]));
       j--;
     }
   }
-  return Alignment(out.reversed.toList());
+  return WordAlignment(out.reversed.toList());
 }
 
 /// Length of the longest common subsequence of reference words found in the

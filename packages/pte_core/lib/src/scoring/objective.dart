@@ -175,7 +175,8 @@ ObjectiveScore scoreHighlightIncorrectWords({
   required Set<int> errorIndices,
 }) {
   if (errorIndices.isEmpty) {
-    throw ArgumentError.value(errorIndices, 'errorIndices', 'must not be empty');
+    throw ArgumentError.value(
+        errorIndices, 'errorIndices', 'must not be empty');
   }
   final hits = highlighted.intersection(errorIndices);
   final wrong = highlighted.difference(errorIndices);

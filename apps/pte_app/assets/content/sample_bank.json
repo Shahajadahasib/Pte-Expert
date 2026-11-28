@@ -1,0 +1,159 @@
+{
+  "bank_version": "sample-2026.11.28",
+  "notice": "Original sample items written for this project. Not taken from Pearson or any third-party question bank. Difficulty values are author guesses and are NOT calibrated.",
+  "items": [
+    {
+      "id": "rmcs-0001",
+      "type": "readingMultipleChoiceSingle",
+      "version": 1,
+      "topic": "urban environment",
+      "difficulty_authored": 0.4,
+      "licence": "original",
+      "review_status": "sample",
+      "content": {
+        "passage": "Rooftop gardens are often promoted as a simple way to cool crowded cities. A layer of soil and plants absorbs sunlight that would otherwise heat the roof, and evaporation from leaves releases additional heat into the air above. However, the cooling effect is largely local. Measurements in several cities show that the temperature inside the building below may fall noticeably, while the street-level temperature a few blocks away barely changes unless a large share of roofs in the district are planted.",
+        "question": "According to the passage, what limits the cooling effect of rooftop gardens?",
+        "options": {
+          "A": "Plants on roofs need more water than city supplies allow.",
+          "B": "Their benefit is mostly confined to the building beneath them unless many roofs are planted.",
+          "C": "Soil layers trap heat and release it at night.",
+          "D": "Evaporation from leaves raises street-level temperatures."
+        }
+      },
+      "answer_key": {"correct": "B"},
+      "explanation": {
+        "summary": "The passage says the cooling effect is 'largely local': the building below cools, but streets nearby barely change unless a large share of roofs are planted.",
+        "distractors": {
+          "A": "Water supply is never mentioned.",
+          "C": "The passage does not say soil releases heat at night.",
+          "D": "Evaporation is described as cooling, and the passage does not link it to street temperatures."
+        },
+        "strategy": "Look for contrast words such as 'However'. The answer to a 'what limits' question usually follows them."
+      }
+    },
+    {
+      "id": "rmcm-0001",
+      "type": "readingMultipleChoiceMultiple",
+      "version": 1,
+      "topic": "education",
+      "difficulty_authored": 0.6,
+      "licence": "original",
+      "review_status": "sample",
+      "content": {
+        "passage": "When universities moved lectures online, many assumed that recorded sessions would mainly benefit students who missed class. Surveys later suggested a more varied picture. Students who attended in person also used recordings, especially before examinations, to revisit difficult explanations. Students working part-time valued the flexibility to study at unusual hours. At the same time, some lecturers reported smaller live audiences, and a minority of students admitted that the availability of recordings encouraged them to postpone study until it was too late to catch up.",
+        "question": "Which of the following are stated in the passage as effects of recorded lectures? Select all that apply.",
+        "options": {
+          "A": "Students who attended in person used recordings for revision.",
+          "B": "Examination results improved across all courses.",
+          "C": "Some students delayed their study.",
+          "D": "Lecturers stopped giving live lectures.",
+          "E": "Working students could study at times that suited them."
+        }
+      },
+      "answer_key": {"correct": ["A", "C", "E"]},
+      "explanation": {
+        "summary": "A, C and E are each stated directly. B is not mentioned. D goes too far: the passage reports smaller audiences, not the end of live lectures.",
+        "distractors": {
+          "B": "Exam results are never reported.",
+          "D": "'Smaller live audiences' is not the same as lectures stopping."
+        },
+        "strategy": "This item uses negative marking: each wrong option cancels a correct one. Only select options you can point to in the text."
+      }
+    },
+    {
+      "id": "ro-0001",
+      "type": "reorderParagraphs",
+      "version": 1,
+      "topic": "history of science",
+      "difficulty_authored": 0.5,
+      "licence": "original",
+      "review_status": "sample",
+      "content": {
+        "paragraphs": {
+          "P1": "For most of history, sailors could estimate latitude from the sun but had no reliable way to measure longitude at sea.",
+          "P2": "The difficulty was that longitude depends on knowing the exact time at a reference point while far away from it.",
+          "P3": "Clocks of the period, however, lost accuracy on rolling ships and in changing temperatures.",
+          "P4": "It was only when a marine clock robust enough to keep time through long voyages was developed that the problem was finally solved."
+        },
+        "shuffled": ["P3", "P1", "P4", "P2"]
+      },
+      "answer_key": {"order": ["P1", "P2", "P3", "P4"]},
+      "explanation": {
+        "summary": "P1 introduces the general problem. P2 explains why it was difficult. P3 starts with 'however', which contrasts with the need for exact time. P4 begins 'It was only when…', which signals the resolution.",
+        "strategy": "Find the sentence that makes sense without anything before it. Then follow linking words (however, this, it was only when) to build adjacent pairs. Each correct pair scores a point."
+      }
+    },
+    {
+      "id": "rfib-0001",
+      "type": "readingFillInBlanks",
+      "version": 1,
+      "topic": "economics",
+      "difficulty_authored": 0.5,
+      "licence": "original",
+      "review_status": "sample",
+      "content": {
+        "segments": ["Small businesses often struggle to ", " credit because lenders see them as ", ". Community lending schemes try to ", " this gap by assessing local knowledge as well as financial records."],
+        "word_bank": ["obtain", "risky", "bridge", "widen", "generous", "deliver"]
+      },
+      "answer_key": {"blanks": [["obtain"], ["risky"], ["bridge"]]},
+      "explanation": {
+        "summary": "'obtain credit' is a common collocation. 'see them as risky' explains why lenders hesitate. 'bridge this gap' is the fixed phrase for closing a gap.",
+        "distractors": {"widen": "Widening the gap is the opposite of the schemes' purpose.", "generous": "It doesn't fit why lenders would refuse credit.", "deliver": "You don't 'deliver' a gap."},
+        "strategy": "Decide which part of speech each blank needs first (verb, adjective, verb), then check collocations."
+      }
+    },
+    {
+      "id": "rwfib-0001",
+      "type": "readingWritingFillInBlanks",
+      "version": 1,
+      "topic": "health",
+      "difficulty_authored": 0.55,
+      "licence": "original",
+      "review_status": "sample",
+      "content": {
+        "segments": ["Regular sleep is ", " to memory, as the brain consolidates new information during deep sleep. Students who ", " sleep before examinations may therefore remember ", " than those who rest well."],
+        "options": [["essential", "optional", "similar", "opposite"], ["prioritise", "sacrifice", "measure", "describe"], ["more", "less", "better", "fewer"]]
+      },
+      "answer_key": {"blanks": [["essential"], ["sacrifice"], ["less"]]},
+      "explanation": {
+        "summary": "'essential to' fits the claim that the brain needs sleep to consolidate memory. The contrast with 'those who rest well' means the students give up sleep ('sacrifice'), so they remember 'less'. 'Fewer' needs a countable noun.",
+        "strategy": "Read the whole sentence before choosing. Contrast words often reveal the logic."
+      }
+    },
+    {
+      "id": "swt-0001",
+      "type": "summarizeWrittenText",
+      "version": 1,
+      "topic": "technology",
+      "difficulty_authored": 0.6,
+      "licence": "original",
+      "review_status": "sample",
+      "content": {
+        "passage": "Electric scooters available for short-term hire appeared in many cities almost overnight. Supporters argued that they would replace short car journeys, reduce congestion and help people reach public transport stations. Early studies, however, found that many scooter trips replaced walking or cycling rather than driving, which reduced the environmental benefit. Cities also faced new problems, including scooters left blocking pavements and injuries among inexperienced riders. In response, several councils introduced parking zones, speed limits and licensing schemes for operators. Researchers now suggest that the value of scooters depends less on the vehicles themselves than on how well they are integrated with existing transport networks and regulations."
+      },
+      "answer_key": {},
+      "model_answer": "Although hire scooters were promoted as a cleaner alternative to short car trips, they often replaced walking or cycling and created safety and clutter problems, so their value depends on regulation and integration with existing transport.",
+      "explanation": {
+        "summary": "A strong summary covers three ideas: the promise (replacing cars), the reality (replacing walking/cycling and causing problems), and the conclusion (it depends on integration and rules).",
+        "strategy": "Write one complex sentence: 'Although X, Y, so Z.' Keep it between 5 and 75 words, with exactly one full stop."
+      }
+    },
+    {
+      "id": "we-0001",
+      "type": "writeEssay",
+      "version": 1,
+      "topic": "work",
+      "difficulty_authored": 0.6,
+      "licence": "original",
+      "review_status": "sample",
+      "content": {
+        "prompt": "Some people believe that working from home improves productivity, while others think it weakens teamwork and innovation. Discuss both views and give your own opinion, supported by reasons and examples."
+      },
+      "answer_key": {},
+      "explanation": {
+        "summary": "Pearson's rubric rewards a clear position, developed paragraphs, relevant examples, and a range of accurate language.",
+        "strategy": "Plan 4 paragraphs: introduction with position; view 1 with example; view 2 with example; conclusion. Aim for 230-280 words, which gives a safe margin inside 200-300."
+      }
+    }
+  ]
+}

@@ -44,7 +44,9 @@ void main() {
     });
     test('blank count mismatch is rejected', () {
       expect(
-          () => scoreChoiceBlanks(responses: ['a'], keys: [
+          () => scoreChoiceBlanks(responses: [
+                'a'
+              ], keys: [
                 {'a'},
                 {'b'},
               ]),
@@ -87,7 +89,8 @@ void main() {
     });
     test('curly and straight apostrophes are equivalent', () {
       final r = scoreWriteFromDictation(
-          response: "The museum's collection", reference: 'The museum’s collection');
+          response: "The museum's collection",
+          reference: 'The museum’s collection');
       expect(r.points, 3);
     });
   });

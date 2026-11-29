@@ -87,12 +87,56 @@ def test_practice_idempotent_retry(client):
         f"/v1/practice/items/{item_id}/responses", json={"response": {"selected": "A"}}, headers=h
     )
     b = client.post(
-        f"/v1/practice/items/{item_id}/responses", json={"response": {"selected": "B"}}, headers=h
+        f"/v1/practice/items/{item_id}/responses", json={"response": {"selected": "A"}}, headers=h
     )
-    assert a.json()["points"] == b.json()["points"] == 0
+    assert a.status_code == b.status_code == 201
+    assert a.json() == b.json()
 
 
 def test_retired_items_disappear(client):
     item_id = publish(client, MCSA)
     client.post(f"/v1/admin/items/{item_id}/retire", headers=REVIEWER)
     assert client.get("/v1/practice/items", headers=STUDENT).json() == []
+
+
+def test_idempotency_key_cannot_replay_a_different_request(client):
+    """TD-05: reusing a key for another item or another answer is a conflict."""
+    first = publish(client, MCSA)
+    second = publish(client, {**RO})
+    h = {**STUDENT, "Idempotency-Key": "k-shared"}
+    ok = client.post(
+        f"/v1/practice/items/{first}/responses", json={"response": {"selected": "B"}}, headers=h
+    )
+    assert ok.status_code == 201 and ok.json()["points"] == 1
+    other_item = client.post(
+        f"/v1/practice/items/{second}/responses",
+        json={"response": {"order": ["P1", "P2", "P3"]}},
+        headers=h,
+    )
+    assert other_item.status_code == 409
+    other_answer = client.post(
+        f"/v1/practice/items/{first}/responses", json={"response": {"selected": "A"}}, headers=h
+    )
+    assert other_answer.status_code == 409
+    replay = client.post(
+        f"/v1/practice/items/{first}/responses", json={"response": {"selected": "B"}}, headers=h
+    )
+    assert replay.status_code == 201 and replay.json()["points"] == 1
+
+
+def test_practice_ai_required_task_returns_501(client):
+    """TD-04: tasks that need AI scoring are refused, never given an invented score."""
+    ra = {
+        "public_code": "ra-0001",
+        "task_type": "readAloud",
+        "content": {"passage": "Read this short original sentence aloud."},
+        "licence": {"kind": "original"},
+    }
+    item_id = publish(client, ra)
+    r = client.post(
+        f"/v1/practice/items/{item_id}/responses",
+        json={"response": {"audio_asset_id": "x"}},
+        headers=STUDENT,
+    )
+    assert r.status_code == 501
+    assert "AI scoring" in r.json()["detail"]

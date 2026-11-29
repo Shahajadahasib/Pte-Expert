@@ -98,7 +98,8 @@ def test_report_scores_after_submission(client, clock, form_id):
     answer(client, a["id"], 0, {"text": "Scooters promised cleaner travel but need rules."}, "k0")
     answer(client, a["id"], 1, {"order": ["P1", "P3", "P2"]}, "k1")
     done = answer(client, a["id"], 2, {"selected": "B"}, "k2").json()
-    assert done["status"] == "submitted" and done["current"] is None
+    # Finalised (scored) at submission time (TD-07).
+    assert done["status"] == "scored" and done["current"] is None
     rep = client.get(f"/v1/exam-attempts/{a['id']}/report", headers=STUDENT).json()
     assert rep["estimate"] is None and "not Pearson" in rep["notice"]
     by_seq = {r["seq"]: r for r in rep["items"]}
@@ -151,5 +152,73 @@ def test_forms_listing_and_active_attempt(client, clock, form_id):
     assert client.get("/v1/exam-attempts/active", headers=OTHER_STUDENT).json() is None
     clock.advance(hours=3)  # everything expires -> no longer active
     act = client.get("/v1/exam-attempts/active", headers=STUDENT).json()
-    assert act["status"] == "submitted"
+    assert act["status"] == "scored"
     assert client.get("/v1/exam-attempts/active", headers=STUDENT).json() is None
+
+
+def test_exam_idempotency_key_scoped_to_attempt_seq_and_answer(client, form_id):
+    """TD-06: a reused key with a different question or answer is rejected."""
+    a = start(client, form_id)
+    assert answer(client, a["id"], 0, {"text": "x"}, "dup").status_code == 200
+    # Same key, next question: previously returned 200 without storing.
+    assert answer(client, a["id"], 1, {"order": ["P1"]}, "dup").status_code == 409
+    # Same key, same question, different answer.
+    assert answer(client, a["id"], 0, {"text": "changed"}, "dup").status_code == 409
+    # Identical replay is still fine.
+    assert answer(client, a["id"], 0, {"text": "x"}, "dup").status_code == 200
+
+
+def _score_rows(attempt_id) -> int:
+    with get_engine().begin() as c:
+        return c.execute(
+            text(
+                "SELECT count(*) FROM item_score s JOIN item_response r ON r.id = s.response_id "
+                "WHERE r.attempt_id = :a"
+            ),
+            {"a": attempt_id},
+        ).scalar()
+
+
+def test_scoring_happens_at_submission_not_on_report_read(client, form_id):
+    """TD-07: GET /report is read-only; scores exist as soon as the attempt ends."""
+    a = start(client, form_id)
+    answer(client, a["id"], 0, {"text": "Scooters promised cleaner travel but need rules."}, "k0")
+    answer(client, a["id"], 1, {"order": ["P1", "P2", "P3"]}, "k1")
+    done = answer(client, a["id"], 2, {"selected": "B"}, "k2").json()
+    assert done["status"] == "scored"
+    assert _score_rows(a["id"]) == 3  # before any report request
+    client.get(f"/v1/exam-attempts/{a['id']}/report", headers=STUDENT)
+    client.get(f"/v1/exam-attempts/{a['id']}/report", headers=STUDENT)
+    assert _score_rows(a["id"]) == 3  # reading twice adds nothing
+
+
+def test_expiry_detected_on_read_finalises_once(client, clock, form_id):
+    a = start(client, form_id)
+    answer(client, a["id"], 0, {"text": "A summary sentence about scooters."}, "k0")
+    clock.advance(hours=3)
+    rep = client.get(f"/v1/exam-attempts/{a['id']}/report", headers=STUDENT).json()
+    assert rep["status"] == "scored"
+    assert [r["scoring_status"] for r in rep["items"]] == ["form_only", "unanswered", "unanswered"]
+    client.get(f"/v1/exam-attempts/{a['id']}/report", headers=STUDENT)
+    assert _score_rows(a["id"]) == 1
+
+
+def test_ai_required_items_are_flagged_not_zeroed(client):
+    """TD-04 (exam side): an answered speaking item without AI scoring is labelled."""
+    ra = {
+        "public_code": "ra-0001",
+        "task_type": "readAloud",
+        "content": {"passage": "Read this short original sentence aloud."},
+        "licence": {"kind": "original"},
+    }
+    ra_id = publish(client, ra)
+    form = client.post(
+        "/v1/admin/test-forms",
+        json={"name": "ra", "section_seconds": {"speakingWriting": 600}, "item_ids": [ra_id]},
+        headers=REVIEWER,
+    ).json()["id"]
+    a = start(client, form)
+    answer(client, a["id"], 0, {"audio_asset_id": "placeholder-not-uploaded"}, "k0")
+    rep = client.get(f"/v1/exam-attempts/{a['id']}/report", headers=STUDENT).json()
+    assert rep["items"][0]["scoring_status"] == "needs_ai_scoring"
+    assert rep["items"][0]["max_points"] is None

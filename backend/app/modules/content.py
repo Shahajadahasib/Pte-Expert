@@ -274,17 +274,28 @@ def practice_response(
     db.add(resp)
     try:
         db.flush()
-    except IntegrityError:
+    except IntegrityError as dup:
         db.rollback()
         prior = db.scalar(
-            select(ItemScore)
-            .join(ItemResponse, ItemResponse.id == ItemScore.response_id)
-            .where(
+            select(ItemResponse).where(
                 ItemResponse.user_id == p.user_id,
                 ItemResponse.idempotency_key == idempotency_key,
             )
         )
-        return ScoreOut.model_validate(prior, from_attributes=True)
+        # A key may only replay the *same* request (TD-05). Reusing it for a
+        # different item or a different answer is a client bug, not a retry.
+        if prior is None or prior.item_version_id != iv.id or prior.response != body.response:
+            raise HTTPException(
+                status.HTTP_409_CONFLICT,
+                "Idempotency-Key was already used for a different request",
+            ) from dup
+        score_row = db.scalar(
+            select(ItemScore)
+            .where(ItemScore.response_id == prior.id)
+            .order_by(ItemScore.created_at.desc())
+            .limit(1)
+        )
+        return ScoreOut.model_validate(score_row, from_attributes=True)
     db.add(ItemScore(response_id=resp.id, **result))
     db.commit()
     return ScoreOut(**result)

@@ -86,13 +86,17 @@ def _engine(a: ExamAttempt, slots: list[TestFormItem], form: TestForm) -> Engine
     )
 
 
-def _save(a: ExamAttempt, e: EngineState, now: datetime) -> None:
+def _save(db: Session, a: ExamAttempt, e: EngineState, now: datetime) -> None:
+    """Persists engine state. When the attempt has just become submitted, it is
+    finalised (scored) in the same transaction, so reading a report never
+    triggers scoring (TD-07)."""
     a.current_seq = e.current_seq
     a.section_deadlines = {k: v.isoformat() for k, v in e.deadlines.items()}
     a.item_deadlines = {str(k): v.isoformat() for k, v in e.item_deadlines.items()}
     if e.submitted and a.status == "in_progress":
         a.status = "submitted"
         a.submitted_at = now
+        _finalize(db, a)
 
 
 def _load(db: Session, attempt_id: uuid.UUID, p: Principal):
@@ -186,7 +190,7 @@ def start(
         item_seconds=[s.item_seconds for s in slots],
     )
     e.start(now)
-    _save(a, e, now)
+    _save(db, a, e, now)
     db.add(a)
     db.commit()
     return _view(db, a, slots, e, now)
@@ -202,7 +206,7 @@ def resume(
     a, form, slots = _load(db, attempt_id, p)
     e = _engine(a, slots, form)
     if e.enforce_deadlines(now):
-        _save(a, e, now)
+        _save(db, a, e, now)
         db.commit()
     return _view(db, a, slots, e, now)
 
@@ -223,12 +227,16 @@ def answer(
         )
     )
     e = _engine(a, slots, form)
-    if prior is not None:  # network retry of an already-accepted answer
+    if prior is not None:
+        # Only an identical replay (same attempt, question and answer) is a
+        # network retry; anything else reusing the key is rejected (TD-06).
+        if prior.attempt_id != a.id or prior.seq != body.seq or prior.response != body.response:
+            raise HTTPException(409, "Idempotency-Key was already used for a different answer")
         return _view(db, a, slots, e, now)
     try:
         e.accept(body.seq, now)
     except ExamRuleViolation as ex:
-        _save(a, e, now)
+        _save(db, a, e, now)
         db.commit()
         raise HTTPException(409, str(ex)) from ex
     db.add(
@@ -242,7 +250,7 @@ def answer(
             idempotency_key=idempotency_key,
         )
     )
-    _save(a, e, now)
+    _save(db, a, e, now)
     try:
         db.commit()
     except IntegrityError as ex:
@@ -262,7 +270,7 @@ def finish(
     e = _engine(a, slots, form)
     e.enforce_deadlines(now)
     e.submitted = True
-    _save(a, e, now)
+    _save(db, a, e, now)
     db.commit()
     return _view(db, a, slots, e, now)
 
@@ -277,12 +285,11 @@ def report(
     a, form, slots = _load(db, attempt_id, p)
     e = _engine(a, slots, form)
     if e.enforce_deadlines(now):
-        _save(a, e, now)
+        _save(db, a, e, now)
         db.commit()
     if a.status == "in_progress":
         raise HTTPException(409, "attempt still in progress")
-    if a.status == "submitted":
-        _score_attempt(db, a)
+    # Read-only from here: scores were written when the attempt was finalised.
     rows = []
     for slot in slots:
         iv = db.get(ItemVersion, slot.item_version_id)
@@ -307,6 +314,16 @@ def report(
                 "seq": slot.seq,
                 "task_type": item.task_type,
                 "answered": resp is not None,
+                # unanswered | scored | form_only | needs_ai_scoring
+                "scoring_status": (
+                    "unanswered"
+                    if resp is None
+                    else "needs_ai_scoring"
+                    if sc is None
+                    else "form_only"
+                    if sc.details.get("incomplete")
+                    else "scored"
+                ),
                 "points": sc.points if sc else 0,
                 "max_points": sc.max_points if sc else None,
                 "incomplete": bool(sc and sc.details.get("incomplete")),
@@ -325,7 +342,11 @@ def report(
     }
 
 
-def _score_attempt(db: Session, a: ExamAttempt) -> None:
+def _finalize(db: Session, a: ExamAttempt) -> None:
+    """Scores every response of a just-submitted attempt exactly once.
+    Idempotent: only runs for status 'submitted'; the caller commits."""
+    if a.status != "submitted":
+        return
     responses = db.scalars(select(ItemResponse).where(ItemResponse.attempt_id == a.id))
     for r in responses:
         iv = db.get(ItemVersion, r.item_version_id)
@@ -344,4 +365,3 @@ def _score_attempt(db: Session, a: ExamAttempt) -> None:
             }
         db.add(ItemScore(response_id=r.id, **result))
     a.status = "scored"
-    db.commit()

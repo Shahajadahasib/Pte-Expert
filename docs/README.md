@@ -14,6 +14,7 @@ benchmarking, data/API design, roadmap, testing strategy, open questions and ris
 | 06 | [API design](06-api-design.md) | 9 |
 | 07 | [Roadmap, testing strategy, open questions, risks](07-roadmap-testing-risks.md) | 10–13 |
 | 08 | [Phase 1 completion report](08-phase1-report.md) | Progress log |
+| 09 | [Complete project audit (2026-11-29)](09-project-audit.md) | Audit |
 
 ## Decision status labels (used everywhere)
 

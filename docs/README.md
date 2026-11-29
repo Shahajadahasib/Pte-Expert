@@ -25,7 +25,8 @@ benchmarking, data/API design, roadmap, testing strategy, open questions and ris
 | 17 | [Speech provider research](17-speech-provider-research.md) | Phase 0 |
 | 18 | [Question bank plan](18-question-bank-plan.md) | Plan |
 | 19 | [UI/UX plan](19-ui-ux-plan.md) | Plan |
-| — | [Requirements traceability](requirements-traceability.md) · [Decision log](decision-log.md) | Governance |
+| 20 | [LLM provider benchmark plan](20-llm-provider-benchmark.md) | Plan |
+| — | [Requirements traceability](requirements-traceability.md) · [Decision log](decision-log.md) · [AI collaboration](ai-collaboration/) | Governance |
 
 ## Decision status labels (used everywhere)
 

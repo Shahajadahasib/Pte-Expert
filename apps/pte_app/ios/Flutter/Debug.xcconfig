@@ -1,1 +1,6 @@
 #include "Generated.xcconfig"
+
+// Debug builds always use Runner/Info-LocalNetwork.plist (set in the project).
+// Personal overrides live in the git-ignored LocalOverrides.xcconfig.
+PTE_BUNDLE_ID = com.pteexpert.pteApp
+#include? "LocalOverrides.xcconfig"

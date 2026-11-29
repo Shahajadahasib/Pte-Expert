@@ -1,1 +1,8 @@
 #include "Generated.xcconfig"
+
+// Defaults for Release and Profile builds. These are store-safe: no local-network
+// exception (Runner/Info.plist). Personal overrides live in the git-ignored
+// LocalOverrides.xcconfig; see LocalOverrides.xcconfig.example.
+PTE_BUNDLE_ID = com.pteexpert.pteApp
+PTE_RELEASE_INFOPLIST = Runner/Info.plist
+#include? "LocalOverrides.xcconfig"

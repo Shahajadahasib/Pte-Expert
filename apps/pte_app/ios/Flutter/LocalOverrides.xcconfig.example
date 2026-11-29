@@ -1,0 +1,11 @@
+// Copy to LocalOverrides.xcconfig (git-ignored) on YOUR Mac only.
+// It identifies your Apple team and enables local-network HTTP in your own
+// release builds. Never commit the real file.
+
+// Your bundle identifier and Apple team (Xcode > Signing & Capabilities shows the team ID).
+PTE_BUNDLE_ID = com.yourname.pteexpert
+DEVELOPMENT_TEAM = XXXXXXXXXX
+
+// Personal release builds that talk to the backend on your Mac over plain HTTP.
+// Pair with: flutter run --release --dart-define=PTE_BUILD_PURPOSE=personal ...
+PTE_RELEASE_INFOPLIST = Runner/Info-LocalNetwork.plist

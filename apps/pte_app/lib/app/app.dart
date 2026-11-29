@@ -1,6 +1,8 @@
+import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../config/build_config.dart';
 import '../content/api_content_repository.dart';
 import '../content/content_repository.dart';
 import '../features/exam/api_exam_gateway.dart';
@@ -36,17 +38,25 @@ class AppServices {
 
   static Future<AppServices> create() async {
     final prefs = await SharedPreferences.getInstance();
-    const url = String.fromEnvironment('PTE_API_URL');
-    const devToken = String.fromEnvironment('PTE_DEV_TOKEN');
+    final config = BuildConfig.resolve(
+      isRelease: kReleaseMode,
+      apiUrl: const String.fromEnvironment('PTE_API_URL'),
+      devToken: const String.fromEnvironment('PTE_DEV_TOKEN'),
+      purpose: const String.fromEnvironment('PTE_BUILD_PURPOSE'),
+    );
+    final api = config.apiUrl;
+    Future<String> token() async => config.devToken;
     return AppServices(
       settings: AppSettings(prefs),
-      content: _contentRepository(),
+      content: api == null
+          ? AssetContentRepository()
+          : ApiContentRepository(baseUrl: api, token: token),
       examStore: ExamStore(prefs),
-      examGateway: url.isEmpty
+      examGateway: api == null
           ? null
           : ApiExamGateway(
-              baseUrl: Uri.parse(url),
-              token: () async => devToken,
+              baseUrl: api,
+              token: token,
               prefs: prefs,
               clock: DateTime.now,
             ),
@@ -54,21 +64,10 @@ class AppServices {
   }
 }
 
-/// Build-time configuration:
+/// Build-time configuration: see `lib/config/build_config.dart`.
 ///   flutter run --dart-define=PTE_API_URL=http://localhost:8000 \
 ///               --dart-define=PTE_DEV_TOKEN=`dev-jwt`
 /// Without PTE_API_URL the app uses the bundled offline sample bank.
-/// PTE_DEV_TOKEN is for local development only. Production builds must get
-/// tokens from the identity provider, never from a compiled-in constant.
-ContentRepository _contentRepository() {
-  const url = String.fromEnvironment('PTE_API_URL');
-  const devToken = String.fromEnvironment('PTE_DEV_TOKEN');
-  if (url.isEmpty) return AssetContentRepository();
-  return ApiContentRepository(
-    baseUrl: Uri.parse(url),
-    token: () async => devToken,
-  );
-}
 
 class PteApp extends StatelessWidget {
   const PteApp({super.key, required this.services});

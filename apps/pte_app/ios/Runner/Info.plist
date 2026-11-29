@@ -66,15 +66,5 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
-	<!-- Development: lets the app reach the local API on your Mac (plain HTTP
-	     on the local network). Remove before App Store release; production
-	     uses HTTPS. -->
-	<key>NSAppTransportSecurity</key>
-	<dict>
-		<key>NSAllowsLocalNetworking</key>
-		<true/>
-	</dict>
-	<key>NSLocalNetworkUsageDescription</key>
-	<string>Connects to the PTE Expert development server on your local network.</string>
 </dict>
 </plist>

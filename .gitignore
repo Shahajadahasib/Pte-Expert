@@ -19,3 +19,7 @@ __pycache__/
 .venv/
 .pytest_cache/
 .ruff_cache/
+# IDE / tool caches
+.idea/
+*.iml
+.flutter-plugins-dependencies

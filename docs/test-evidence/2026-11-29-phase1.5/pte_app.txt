@@ -1,0 +1,56 @@
+$ flutter analyze --fatal-infos
+Analyzing pte_app...                                            
+No issues found! (ran in 1.0s)
+$ flutter test -r expanded
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /home/user/Pte-Expert-/apps/pte_app/test/exam_mode_test.dart
+00:00 +0: /home/user/Pte-Expert-/apps/pte_app/test/exam_mode_test.dart: exam body is visible on a phone-sized screen (regression)
+00:00 +1: /home/user/Pte-Expert-/apps/pte_app/test/exam_mode_test.dart: exam body is visible on a phone-sized screen (regression)
+00:00 +2: /home/user/Pte-Expert-/apps/pte_app/test/exam_mode_test.dart: exam body is visible on a phone-sized screen (regression)
+00:00 +3: /home/user/Pte-Expert-/apps/pte_app/test/practice_list_test.dart: list shows 4 groups, all types, and disables unbuilt ones
+00:00 +4: /home/user/Pte-Expert-/apps/pte_app/test/practice_list_test.dart: list shows 4 groups, all types, and disables unbuilt ones
+00:00 +5: /home/user/Pte-Expert-/apps/pte_app/test/exam_mode_test.dart: exam shows no feedback, no check button, no answers
+00:01 +6: /home/user/Pte-Expert-/apps/pte_app/test/practice_list_test.dart: writing feedback is labelled Form check only, with traits
+00:01 +7: /home/user/Pte-Expert-/apps/pte_app/test/practice_list_test.dart: writing feedback is labelled Form check only, with traits
+00:01 +8: /home/user/Pte-Expert-/apps/pte_app/test/exam_mode_test.dart: typed draft is auto-submitted when the question time ends
+00:01 +9: /home/user/Pte-Expert-/apps/pte_app/test/exam_mode_test.dart: mini mock explains that section limits are custom
+00:01 +10: /home/user/Pte-Expert-/apps/pte_app/test/exam_mode_test.dart: whole exam expires -> report without 10-90 estimate
+00:01 +11: /home/user/Pte-Expert-/apps/pte_app/test/exam_mode_test.dart: resume after app restart keeps position and draft
+00:02 +12: /home/user/Pte-Expert-/apps/pte_app/test/exam_mode_test.dart: resume after app restart keeps position and draft
+00:02 +13: /home/user/Pte-Expert-/apps/pte_app/test/exam_mode_test.dart: resume after app restart keeps position and draft
+00:02 +14: /home/user/Pte-Expert-/apps/pte_app/test/exam_mode_test.dart: resume after app restart keeps position and draft
+00:02 +15: /home/user/Pte-Expert-/apps/pte_app/test/exam_mode_test.dart: resume after app restart keeps position and draft
+00:02 +16: /home/user/Pte-Expert-/apps/pte_app/test/exam_mode_test.dart: resume after app restart keeps position and draft
+00:02 +17: /home/user/Pte-Expert-/apps/pte_app/test/exam_mode_test.dart: resume after app restart keeps position and draft
+00:02 +18: /home/user/Pte-Expert-/apps/pte_app/test/build_config_test.dart: release builds (store/production) refuse a compiled-in dev token
+00:02 +19: /home/user/Pte-Expert-/apps/pte_app/test/build_config_test.dart: release builds (store/production) refuse plain-http API URLs
+00:02 +20: /home/user/Pte-Expert-/apps/pte_app/test/build_config_test.dart: release builds (store/production) allow https API without token, and offline builds
+00:02 +21: /home/user/Pte-Expert-/apps/pte_app/test/build_config_test.dart: personal release build (owner device, decision D-17) may use dev token and local http, and is flagged
+00:02 +22: /home/user/Pte-Expert-/apps/pte_app/test/build_config_test.dart: personal release build (owner device, decision D-17) unknown purpose is rejected
+00:02 +23: /home/user/Pte-Expert-/apps/pte_app/test/build_config_test.dart: debug builds may use dev token and http
+00:02 +24: /home/user/Pte-Expert-/apps/pte_app/test/build_config_test.dart: non-http schemes are rejected
+00:02 +25: /home/user/Pte-Expert-/apps/pte_app/test/content_test.dart: sample bank parses and every item has a supported type
+00:02 +26: /home/user/Pte-Expert-/apps/pte_app/test/content_test.dart: every objective item scores full marks with its own key
+00:02 +27: /home/user/Pte-Expert-/apps/pte_app/test/content_test.dart: blank answer keys are present in the offered options
+00:02 +28: /home/user/Pte-Expert-/apps/pte_app/test/content_test.dart: re-order items: shuffled is a permutation of the key
+00:02 +29: /home/user/Pte-Expert-/apps/pte_app/test/content_test.dart: model answer for SWT passes the published form rule
+00:02 +30: /home/user/Pte-Expert-/apps/pte_app/test/content_test.dart: exam payload strips answers and explanations
+00:03 +31: /home/user/Pte-Expert-/apps/pte_app/test/home_test.dart: home offers both modes and shows the unofficial notice
+00:03 +32: /home/user/Pte-Expert-/apps/pte_app/test/teacher_mode_test.dart: MCSA: check gives score, explanation; retry resets
+00:03 +33: /home/user/Pte-Expert-/apps/pte_app/test/teacher_mode_test.dart: MCSA: check gives score, explanation; retry resets
+00:04 +34: /home/user/Pte-Expert-/apps/pte_app/test/teacher_mode_test.dart: MCSA: check gives score, explanation; retry resets
+00:04 +35: /home/user/Pte-Expert-/apps/pte_app/test/teacher_mode_test.dart: MCSA: check gives score, explanation; retry resets
+00:04 +36: /home/user/Pte-Expert-/apps/pte_app/test/teacher_mode_test.dart: MCMA explains negative marking
+00:04 +37: /home/user/Pte-Expert-/apps/pte_app/test/teacher_mode_test.dart: SWT: word counter and Form feedback
+00:05 +38: /home/user/Pte-Expert-/apps/pte_app/test/item_interfaces_test.dart: Re-order Paragraphs (two panels) starts with everything in Source and nothing placed
+00:05 +39: /home/user/Pte-Expert-/apps/pte_app/test/item_interfaces_test.dart: Re-order Paragraphs (two panels) tap to place in key order scores full marks
+00:06 +40: /home/user/Pte-Expert-/apps/pte_app/test/item_interfaces_test.dart: Re-order Paragraphs (two panels) move up / remove / partial placement
+00:06 +41: /home/user/Pte-Expert-/apps/pte_app/test/item_interfaces_test.dart: Re-order Paragraphs (two panels) long-press drag from Source to Your order
+00:06 +42: /home/user/Pte-Expert-/apps/pte_app/test/item_interfaces_test.dart: Reading FIB (drag and drop) tap word then gap; tap filled gap to clear
+00:06 +43: /home/user/Pte-Expert-/apps/pte_app/test/item_interfaces_test.dart: Reading FIB (drag and drop) drag words into gaps; full marks
+00:07 +44: /home/user/Pte-Expert-/apps/pte_app/test/item_interfaces_test.dart: Reading FIB (drag and drop) placing a used word in another gap swaps them
+00:07 +45: /home/user/Pte-Expert-/apps/pte_app/test/item_interfaces_test.dart: Reading FIB (drag and drop) after Check, the item is locked
+00:07 +46: All tests passed!

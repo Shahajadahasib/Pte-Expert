@@ -1,0 +1,2 @@
+$ python3 tool/check_release_config.py
+Release config check passed.

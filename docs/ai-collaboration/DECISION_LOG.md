@@ -17,3 +17,5 @@ The canonical log with rationale and alternatives is **[docs/decision-log.md](..
 | 2026-11-29 | Question bank milestones: 110 → 220 → ~550; generated ≠ human-verified | Owner | doc 18 |
 | 2026-11-29 | Two roadmaps: A fast-track personal, B full commercial (B requirements retained) | Owner | doc 12 |
 | 2026-11-29 | Phase 1.5 implementation authorised; no work beyond Phase 1.5 without review | Owner | doc 14 |
+| 2026-11-29 | **Proposed, needs approval:** personal release builds may carry the dev token / local HTTP (D-17) | Pending | D-17 |
+| 2026-11-29 | 5 s submit grace (implementation tolerance, not Pearson) | Implemented, for review | D-18 |

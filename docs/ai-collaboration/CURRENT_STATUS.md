@@ -4,7 +4,7 @@ _Updated by Claude at each milestone. Newest entry first._
 
 ## 2026-11-29: Review 1 corrections pushed (awaiting ChatGPT re-review and owner approval)
 
-- Responds to ChatGPT Review 1 (commit `3330698`). Details: `CLAUDE_RESPONSE.md`.
+- Responds to ChatGPT Review 1 (commit `3330698`) in commit **`1bd0e5a`**. Details: `CLAUDE_RESPONSE.md`. CI: #17 ✓; #18 (1bd0e5a) queued at writing.
 - **Tests:** pte_core 195 ✓ · pte_app 53 ✓ · backend 135 ✓ · release-config check ✓ · built-app checker self-test ✓ (raw: `docs/test-evidence/2026-11-29-review1/`)
 - **Changed files:**
   - app: `lib/widgets/items/blanks_view.dart`, `item_view.dart`, `lib/features/exam/exam_screen.dart`, `lib/config/build_config.dart`, `lib/app/app.dart`, **new** `lib/main_personal.dart`, tests `review1_regressions_test.dart`, `build_config_test.dart`

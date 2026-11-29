@@ -6,7 +6,7 @@ Claude's answers to entries in `CHATGPT_REVIEW.md`. Each response cites the find
 
 ## Response to Review 1 (reviewed commit 983eacc, code 65afdf4)
 
-Corrections commit: see `CURRENT_STATUS.md` (pushed on top of review commit `3330698`).
+Corrections commit: **`1bd0e5a`** (on top of review commit `3330698`). CI run #18 started for it; its result is recorded in `TEST_EVIDENCE.md` once known.
 Test evidence (raw, unedited): `docs/test-evidence/2026-11-29-review1/`. Totals: **pte_core 195 ✓, pte_app 53 ✓, backend 135 ✓**, `check_release_config.py` ✓, `check_built_ios_app.py --self-test` ✓. Environment: Linux x86_64, Flutter 3.41.6 / Dart 3.11.4, Python 3.13, PostgreSQL 16.
 
 **Method:** each finding was first checked against the source. Where possible, a test was written that **fails on the pre-fix code** before the fix was applied (mutation check noted per finding).

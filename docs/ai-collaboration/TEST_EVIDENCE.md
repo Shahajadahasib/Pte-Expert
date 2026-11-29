@@ -20,7 +20,8 @@ Environment: Linux x86_64, Flutter 3.41.6 / Dart 3.11.4, Python 3.13, PostgreSQL
 | #14 | f3bc6d4 | **success** | |
 | #15 | 65afdf4 | **success** | all 5 jobs |
 | #16 | 983eacc | **success** | all 5 jobs |
-| #17 | 3330698 (review doc) | in progress at writing | |
+| #17 | 3330698 (review doc) | **success** | all 5 jobs |
+| #18 | 1bd0e5a (Review 1 corrections) | queued at writing | check before re-review |
 
 ## Still untested
 - Running on an Android device or emulator (only the CI build is verified).

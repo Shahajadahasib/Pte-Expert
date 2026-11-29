@@ -14,7 +14,18 @@ benchmarking, data/API design, roadmap, testing strategy, open questions and ris
 | 06 | [API design](06-api-design.md) | 9 |
 | 07 | [Roadmap, testing strategy, open questions, risks](07-roadmap-testing-risks.md) | 10–13 |
 | 08 | [Phase 1 completion report](08-phase1-report.md) | Progress log |
-| 09 | [Complete project audit (2026-11-29)](09-project-audit.md) | Audit |
+| 09 | [Complete project audit (2026-11-29)](09-project-audit.md) | Audit §1–12 |
+| 10 | [Technical debt register](10-technical-debt.md) | Audit §8 |
+| 11 | [Test evidence](11-test-evidence.md) + [raw outputs](test-evidence/) | Audit §9 |
+| 12 | [Revised roadmap (MVP + commercial)](12-revised-roadmap.md) | Audit §10, §12 |
+| 13 | [Personal-use MVP](13-personal-use-mvp.md) | Audit §11 |
+| 14 | [Phase 1.5 foundation corrections](14-foundation-corrections.md) | Plan |
+| 15 | [Audio architecture](15-audio-architecture.md) | Plan |
+| 16 | [Listening implementation plan](16-listening-implementation-plan.md) | Plan |
+| 17 | [Speech provider research](17-speech-provider-research.md) | Phase 0 |
+| 18 | [Question bank plan](18-question-bank-plan.md) | Plan |
+| 19 | [UI/UX plan](19-ui-ux-plan.md) | Plan |
+| — | [Requirements traceability](requirements-traceability.md) · [Decision log](decision-log.md) | Governance |
 
 ## Decision status labels (used everywhere)
 

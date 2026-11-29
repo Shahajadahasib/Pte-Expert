@@ -15,7 +15,7 @@ No features were added or changed for this audit.
 | iOS device | owner's iPhone 16 Pro Max, release build | App installs and opens; home + practice list screenshots received. Debug mode blocked by macOS Local Network permission (environment issue). |
 | Web | Chromium (Playwright), phone viewport | E2E: practice list from API; exam start → answer → reload → resume → report |
 | Android | none | **Not verified** (no Android device or emulator used) |
-| CI on GitHub | workflow present | **Never executed yet** (no evidence) |
+| CI on GitHub | GitHub Actions, workflow `CI` | **Corrected 2026-11-29:** 7 runs, all `success`; run #7 (`d292791`) green on jobs pte_core, pte_app (with web build) and backend (Postgres 16). The original version of this audit wrongly said CI had never run. |
 
 Size: 7,841 lines of Dart/Python source + tests (excluding generated platform folders).
 
@@ -34,7 +34,7 @@ Size: 7,841 lines of Dart/Python source + tests (excluding generated platform fo
 | Phase | Status |
 |-------|--------|
 | 0 Research & validation | **Partially complete.** Pearson rules verified. Provider benchmark, pricing and legal review **not started**. |
-| 1 Foundation | **Substantially complete.** Open: Android build not verified; CI never run; identity provider not chosen. |
+| 1 Foundation | **Substantially complete.** Open: Android build not verified; identity provider not chosen. (CI verified green, see docs/11.) |
 | 2 Exam engine | **Partially complete.** Timing, order, recovery, auto-advance done. **No audio playback or recording.** |
 | 3 Question bank & admin | **Backend workflow only.** No admin UI. 7 sample items. |
 | 4 Objective scoring | **Rules complete for all 11 objective types** (Dart + Python, shared vectors). Only 5 have a UI. Item statistics not started. |
@@ -64,7 +64,7 @@ Status key: **CT** Complete and tested · **IT** Implemented, not fully tested �
 
 | Feature | Status | % | Basis for % | Source files | Test evidence | Missing | Dependencies | Next action |
 |---|---|---|---|---|---|---|---|---|
-| Application foundation | PI | 70 | Monorepo, 3 components, CI file exist; CI never run; Android unverified | README.md, .github/workflows/ci.yml | 261 tests pass locally | CI run, Android build, release pipeline | GitHub Actions | Run CI on GitHub; build Android once |
+| Application foundation | PI | 75 | Monorepo, 3 components, CI green on GitHub (7 runs); Android unverified | README.md, .github/workflows/ci.yml | 261 tests pass locally and in CI | Android build, release pipeline | — | Add Android CI build (doc 14 §D) |
 | Authentication | PI | 45 | Server JWT verification (OIDC + dev) done and tested; no login UI; app uses a compile-time dev token | backend/app/auth.py, config.py; app/app.dart | test_content_api (401/403), test_me_and_engine | Identity provider, login/logout UI, token refresh | **Decision: provider** | Choose provider (doc 08 decision 2) |
 | User profiles | PI | 40 | API for locales, variety and consents; no profile UI beyond local settings | backend/app/modules/me.py; app/settings.dart | test_me_and_engine; home_test | Profile UI synced with server, target score, exam date | Auth | After auth |
 | Examination Mode | PI | 45 | Order, section timers, recovery, report work; only SWT + Reading; no audio tasks; demo section times | features/exam/*, pte_core exam_session.dart, backend exam.py | exam_mode_test (5), api_exam_gateway_test (6), test_exam_api (11), browser E2E | Speaking/Listening, per-item writing timers, full-length forms, real section times | Audio, recording | Phase 2 audio |
@@ -98,7 +98,7 @@ Status key: **CT** Complete and tested · **IT** Implemented, not fully tested �
 | Backend APIs | CT (Phase 1 scope) | 50 | 17 endpoints implemented and tested; doc 06 lists more | app/modules/* | 96 tests | Uploads, notebooks, dashboard, deletion | — | Per phase |
 | Security | PI | 40 | JWT, RBAC, separation of duties, CORS allowlist, no answer keys in exam payload, per-user 404 isolation (tested) | auth.py, exam.py | tests | Rate limiting, audit log, secret mgmt in deploy, pen-test | — | Rate limiting |
 | Privacy | PI | 20 | Append-only consent ledger tested; no deletion/export; no retention jobs | me.py | test_consent_ledger | Deletion, export, retention, DPIA | Legal | Before any real user data |
-| Automated testing | CT (current scope) | — | 261 tests, real Postgres, shared vectors, mutation check | */test(s) | this audit | CI execution, device integration tests | GitHub Actions | Run CI |
+| Automated testing | CT (current scope) | — | 261 tests, real Postgres, shared vectors, mutation check; CI green | */test(s) | docs/11 | Device integration tests, 501 path, security scans | — | doc 14 |
 | UI/UX | PH | 25 | Functional Material UI, no design system, English only; see §7 | apps/pte_app/lib | widget tests | Design, grouping, accessibility, onboarding | — | §7 list |
 | Mobile/desktop compatibility | PI | — | **iOS: verified (release)**; **Web: verified**; Android: unverified; macOS/Windows desktop: **not configured** (no platform folders) | apps/pte_app/{ios,android,web} | device screenshots, Playwright | Android test, desktop targets if wanted | — | Test Android |
 
@@ -263,6 +263,29 @@ The current schema already holds versions, licence, source, reviews and content 
 
 ---
 
-## Message truncation note
 
-The audit request ended at "7. UI/UX AUDIT – Review the current application interface". Any sections after 7 were not received.
+---
+
+## 8. Code quality and technical debt
+See **[docs/10-technical-debt.md](10-technical-debt.md)**: 33 issues (2 Critical, 9 High, 13 Medium, 9 Low) with files, evidence, fixes and effort.
+
+**Critical:**
+- **TD-01:** no per-item timers for SWT, WE and SST.
+- **TD-02:** dev-only iOS network exceptions and the dev token can ship in release builds.
+
+## 9. Testing and verification
+See **[docs/11-test-evidence.md](11-test-evidence.md)** and the raw outputs in [docs/test-evidence/](test-evidence/).
+- **Tests:** 140 + 25 + 96 = 261 passing; analyzers and ruff clean.
+- **Builds:** CI green on GitHub; iOS release build running on the owner's iPhone; **Android not verified**.
+
+## 10. Updated roadmap
+See **[docs/12-revised-roadmap.md](12-revised-roadmap.md)**. Part A covers the personal MVP (≈75–90 developer-days); Part B the commercial requirements.
+
+## 11. Personal-use MVP
+See **[docs/13-personal-use-mvp.md](13-personal-use-mvp.md)**: scope, setup without paid infrastructure, expected costs and definition of done.
+
+## 12. Commercial product roadmap
+See **[docs/12-revised-roadmap.md](12-revised-roadmap.md) Part B**.
+
+## Related plans (awaiting approval)
+14 foundation corrections · 15 audio architecture · 16 listening plan · 17 speech provider research · 18 question bank plan · 19 UI/UX plan · [requirements traceability](requirements-traceability.md) · [decision log](decision-log.md)

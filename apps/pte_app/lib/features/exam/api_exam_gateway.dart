@@ -79,9 +79,15 @@ class ApiExamGateway implements ExamGateway {
               topic: '',
               content: (cur['content'] as Map).cast<String, Object?>(),
             ),
+      // `remaining_seconds` (time until the item closes) is new in Phase 1.5;
+      // older servers only send the section value.
       sectionRemaining: Duration(
-        seconds: j['section_remaining_seconds'] as int,
+        seconds:
+            (j['remaining_seconds'] ?? j['section_remaining_seconds']) as int,
       ),
+      itemRemaining: j['item_remaining_seconds'] == null
+          ? null
+          : Duration(seconds: j['item_remaining_seconds'] as int),
       observedAt: clock(),
     );
   }

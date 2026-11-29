@@ -1,3 +1,4 @@
+import '../spec/task_specs.dart';
 import '../spec/task_type.dart';
 
 /// One item slot in a test form.
@@ -7,17 +8,38 @@ class ExamSlot {
     required this.itemId,
     required this.type,
     required this.section,
+    this.itemLimit,
   });
+
+  /// Builds a slot whose item timer follows the verified task catalogue
+  /// ([itemTimeLimit]): SWT 10 min, WE 20 min, SST 10 min, otherwise none.
+  factory ExamSlot.forTask({
+    required int seq,
+    required String itemId,
+    required TaskType type,
+  }) =>
+      ExamSlot(
+        seq: seq,
+        itemId: itemId,
+        type: type,
+        section: taskSpecs[type]!.section,
+        itemLimit: itemTimeLimit(type),
+      );
+
   final int seq;
   final String itemId;
   final TaskType type;
   final Section section;
+
+  /// Per-question time limit, or null when the item is only section-timed.
+  final Duration? itemLimit;
 
   Map<String, Object?> toJson() => {
         'seq': seq,
         'itemId': itemId,
         'type': type.name,
         'section': section.name,
+        if (itemLimit != null) 'itemLimitMs': itemLimit!.inMilliseconds,
       };
 
   factory ExamSlot.fromJson(Map<String, Object?> j) => ExamSlot(
@@ -25,6 +47,9 @@ class ExamSlot {
         itemId: j['itemId'] as String,
         type: TaskType.values.byName(j['type'] as String),
         section: Section.values.byName(j['section'] as String),
+        itemLimit: j['itemLimitMs'] == null
+            ? null
+            : Duration(milliseconds: j['itemLimitMs'] as int),
       );
 }
 
@@ -44,10 +69,16 @@ class ExamRuleViolation implements Exception {
 /// - Items are answered strictly in order. There is no going back.
 /// - Each section has a time allowance. Its clock starts when the candidate
 ///   reaches the section's first item. Unused time is not carried over.
-/// - When a section's deadline passes, its remaining items are recorded as
-///   unanswered and the next section starts at that same moment (so time
-///   spent offline still counts).
+/// - Items with a per-question timer (SWT, WE, SST) also close at their own
+///   deadline. An item closes at whichever deadline (item or section) comes
+///   first.
+/// - When a deadline passes, the item (or the rest of the section) is
+///   recorded as unanswered and the next item or section starts at that same
+///   moment, so time spent offline still counts.
 /// - When the final section ends, the attempt is submitted automatically.
+/// - An answer arriving within [grace] after its deadline is still accepted.
+///   This is our network-latency tolerance for client auto-submission, not a
+///   Pearson rule.
 ///
 /// The server is the authority for deadlines. The client keeps a copy so it
 /// can count down offline and resume after a crash.
@@ -57,10 +88,13 @@ class ExamSession {
     required this.slots,
     required this.sectionDurations,
     Map<Section, DateTime>? sectionDeadlines,
+    Map<int, DateTime>? itemDeadlines,
     this.currentIndex = 0,
     Map<int, Map<String, Object?>>? responses,
     this.status = ExamStatus.notStarted,
+    this.grace = submitGrace,
   })  : sectionDeadlines = sectionDeadlines ?? {},
+        itemDeadlines = itemDeadlines ?? {},
         responses = responses ?? {} {
     if (slots.isEmpty) throw ArgumentError('slots must not be empty');
     for (final s in slots) {
@@ -76,8 +110,12 @@ class ExamSession {
 
   /// Deadlines of sections that have started.
   final Map<Section, DateTime> sectionDeadlines;
+
+  /// Deadlines of timed items that have started (seq → deadline).
+  final Map<int, DateTime> itemDeadlines;
   int currentIndex;
   ExamStatus status;
+  final Duration grace;
 
   /// seq → response payload. A missing seq at submission means unanswered.
   final Map<int, Map<String, Object?>> responses;
@@ -89,13 +127,19 @@ class ExamSession {
   void start(DateTime now) {
     if (status != ExamStatus.notStarted) return;
     status = ExamStatus.inProgress;
-    _startSectionOf(currentIndex, now);
+    _enter(currentIndex, now);
   }
 
-  void _startSectionOf(int index, DateTime at) {
-    final section = slots[index].section;
+  void _enter(int index, DateTime at) {
+    final slot = slots[index];
     sectionDeadlines.putIfAbsent(
-        section, () => at.add(sectionDurations[section]!));
+      slot.section,
+      () => at.add(sectionDurations[slot.section]!),
+    );
+    final limit = slot.itemLimit;
+    if (limit != null) {
+      itemDeadlines.putIfAbsent(slot.seq, () => at.add(limit));
+    }
   }
 
   void _moveTo(int index, DateTime at) {
@@ -104,30 +148,67 @@ class ExamSession {
       return;
     }
     currentIndex = index;
-    _startSectionOf(index, at);
+    _enter(index, at);
+  }
+
+  /// The moment the current item closes (earlier of item and section deadline).
+  DateTime? currentClosesAt() {
+    final c = current;
+    if (c == null) return null;
+    final sec = sectionDeadlines[c.section]!;
+    final item = itemDeadlines[c.seq];
+    return item != null && item.isBefore(sec) ? item : sec;
   }
 
   Duration remainingInSection(DateTime now) {
     final c = current;
     if (c == null) return Duration.zero;
-    final left = sectionDeadlines[c.section]!.difference(now);
-    return left.isNegative ? Duration.zero : left;
+    return _nonNegative(sectionDeadlines[c.section]!.difference(now));
   }
 
-  /// Skips past every section whose deadline has passed. Returns true if
-  /// anything changed. Call it on every tick and on resume.
+  /// Time left on the current question's own timer, or null if it has none.
+  Duration? remainingInItem(DateTime now) {
+    final c = current;
+    final d = c == null ? null : itemDeadlines[c.seq];
+    return d == null ? null : _nonNegative(d.difference(now));
+  }
+
+  /// Time until the current item closes for any reason.
+  Duration remaining(DateTime now) {
+    final closes = currentClosesAt();
+    return closes == null
+        ? Duration.zero
+        : _nonNegative(closes.difference(now));
+  }
+
+  static Duration _nonNegative(Duration d) => d.isNegative ? Duration.zero : d;
+
+  /// Advances past every item or section whose deadline (plus [grace]) has
+  /// passed. Returns true if anything changed. Call it on every tick and on
+  /// resume.
   bool enforceDeadlines(DateTime now) {
     var changed = false;
     while (status == ExamStatus.inProgress) {
-      final section = slots[currentIndex].section;
-      final deadline = sectionDeadlines[section]!;
-      if (now.isBefore(deadline)) break;
-      var i = currentIndex;
-      while (i < slots.length && slots[i].section == section) {
-        i++;
+      final slot = slots[currentIndex];
+      final secDeadline = sectionDeadlines[slot.section]!;
+      final itemDeadline = itemDeadlines[slot.seq];
+      if (!now.isBefore(secDeadline.add(grace)) &&
+          (itemDeadline == null || !secDeadline.isAfter(itemDeadline))) {
+        // Section over: skip the rest of the section.
+        var i = currentIndex;
+        while (i < slots.length && slots[i].section == slot.section) {
+          i++;
+        }
+        changed = true;
+        _moveTo(i, secDeadline);
+      } else if (itemDeadline != null &&
+          !now.isBefore(itemDeadline.add(grace))) {
+        // Question timer over: move to the next question.
+        changed = true;
+        _moveTo(currentIndex + 1, itemDeadline);
+      } else {
+        break;
       }
-      changed = true;
-      _moveTo(i, deadline);
     }
     return changed;
   }
@@ -156,7 +237,7 @@ class ExamSession {
   /// The seqs with no recorded response (shown in the final report).
   List<int> get unanswered => [
         for (final s in slots)
-          if (!responses.containsKey(s.seq)) s.seq
+          if (!responses.containsKey(s.seq)) s.seq,
       ];
 
   Map<String, Object?> toJson() => {
@@ -170,13 +251,16 @@ class ExamSession {
           for (final e in sectionDeadlines.entries)
             e.key.name: e.value.toUtc().toIso8601String(),
         },
+        'itemDeadlines': {
+          for (final e in itemDeadlines.entries)
+            '${e.key}': e.value.toUtc().toIso8601String(),
+        },
         'currentIndex': currentIndex,
         'status': status.name,
-        'responses': {
-          for (final e in responses.entries) '${e.key}': e.value,
-        },
+        'responses': {for (final e in responses.entries) '${e.key}': e.value},
       };
 
+  /// Reads both the current format and the pre-1.5 format (no item timers).
   factory ExamSession.fromJson(Map<String, Object?> j) => ExamSession(
         attemptId: j['attemptId'] as String,
         slots: [
@@ -185,13 +269,19 @@ class ExamSession {
         ],
         sectionDurations: {
           for (final e in (j['sectionDurations'] as Map).entries)
-            Section.values.byName(e.key as String):
-                Duration(milliseconds: e.value as int),
+            Section.values.byName(e.key as String): Duration(
+              milliseconds: e.value as int,
+            ),
         },
         sectionDeadlines: {
           for (final e in (j['sectionDeadlines'] as Map).entries)
-            Section.values.byName(e.key as String):
-                DateTime.parse(e.value as String),
+            Section.values.byName(e.key as String): DateTime.parse(
+              e.value as String,
+            ),
+        },
+        itemDeadlines: {
+          for (final e in ((j['itemDeadlines'] as Map?) ?? const {}).entries)
+            int.parse(e.key as String): DateTime.parse(e.value as String),
         },
         currentIndex: j['currentIndex'] as int,
         status: ExamStatus.values.byName(j['status'] as String),

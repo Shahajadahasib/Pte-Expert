@@ -96,7 +96,9 @@ class AttemptOut(BaseModel):
     status: str
     total_items: int
     current: ExamItemOut | None
+    remaining_seconds: int  # until the current item closes (item or section)
     section_remaining_seconds: int
+    item_remaining_seconds: int | None  # null when the item has no own timer
     server_time: datetime
 
 

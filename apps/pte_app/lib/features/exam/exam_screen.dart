@@ -74,9 +74,32 @@ class _ExamScreenState extends State<ExamScreen> with WidgetsBindingObserver {
   Future<void> _tick() async {
     if (!mounted || _busy) return;
     if (_view.remainingAt(_svc.clock()) == Duration.zero) {
+      await _autoSubmitDraft();
       await _refresh();
     } else {
       setState(() {});
+    }
+  }
+
+  /// When the question (or section) time runs out, the answer typed so far is
+  /// submitted, as in the real test. The server accepts it within its short
+  /// grace window; otherwise the item is recorded as unanswered.
+  Future<void> _autoSubmitDraft() async {
+    final seq = _view.currentSeq;
+    if (seq == null || _response.isEmpty || _busy) return;
+    _busy = true;
+    try {
+      final next = await _svc.examGateway.submit(
+        _view.attemptId,
+        seq,
+        _response,
+      );
+      if (mounted) setState(() => _apply(next));
+    } on Object {
+      // Rejected (too late) or offline: the refresh below shows the
+      // authoritative state.
+    } finally {
+      _busy = false;
     }
   }
 
@@ -184,7 +207,9 @@ class _ExamScreenState extends State<ExamScreen> with WidgetsBindingObserver {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Text(
-                  'Time remaining ${_fmt(remaining)}',
+                  _view.hasItemTimer
+                      ? 'Question time ${_fmt(remaining)}'
+                      : 'Time remaining ${_fmt(remaining)}',
                   key: const ValueKey('timer'),
                   style: TextStyle(
                     fontWeight: FontWeight.bold,

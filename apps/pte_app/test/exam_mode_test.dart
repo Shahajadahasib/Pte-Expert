@@ -53,20 +53,55 @@ void main() {
     expect(find.byKey(const ValueKey('feedback')), findsNothing);
   });
 
-  testWidgets('section timer expiry moves on automatically', (tester) async {
+  testWidgets('question timer expiry moves on automatically', (tester) async {
     useTallScreen(tester);
     final clock = FakeClock(DateTime.utc(2026, 1, 1, 9));
     final s = await testServices(clock: clock);
     await startExam(tester, s);
-    expect(find.text('Time remaining 10:00'), findsOneWidget);
+    // SWT has its own 10-minute question timer.
+    expect(find.text('Question time 10:00'), findsOneWidget);
+    // Past the deadline plus the 5 s grace, with nothing typed.
+    clock.advance(const Duration(minutes: 10, seconds: 6));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    // SWT expired unanswered -> first Reading item. The Reading clock (custom
+    // 12:00) started when SWT expired, 6 s ago.
+    expect(find.text('Question 2 of 6'), findsOneWidget);
+    expect(find.text('Time remaining 11:54'), findsOneWidget);
+    final saved = s.examStore.load()!;
+    expect(saved.unanswered, contains(0));
+  });
+
+  testWidgets('typed draft is auto-submitted when the question time ends', (
+    tester,
+  ) async {
+    useTallScreen(tester);
+    final clock = FakeClock(DateTime.utc(2026, 1, 1, 9));
+    final s = await testServices(clock: clock);
+    await startExam(tester, s);
+    await tester.enterText(
+      find.byKey(const ValueKey('writing-field')),
+      'Scooters promised cleaner travel but need rules.',
+    );
+    await tester.pump();
     clock.advance(const Duration(minutes: 10));
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
-    // SWT part expired unanswered -> first Reading item, 12:00 Reading clock.
     expect(find.text('Question 2 of 6'), findsOneWidget);
-    expect(find.text('Time remaining 12:00'), findsOneWidget);
     final saved = s.examStore.load()!;
-    expect(saved.unanswered, contains(0));
+    expect(saved.responses[0], {
+      'text': 'Scooters promised cleaner travel but need rules.',
+    });
+  });
+
+  testWidgets('mini mock explains that section limits are custom', (
+    tester,
+  ) async {
+    final s = await testServices();
+    await tester.pumpWidget(wrap(ExamIntroScreen(services: s)));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('timing-note')), findsOneWidget);
+    expect(find.textContaining('custom practice values'), findsOneWidget);
   });
 
   testWidgets('whole exam expires -> report without 10-90 estimate', (

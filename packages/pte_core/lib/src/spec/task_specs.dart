@@ -386,3 +386,40 @@ const IntRange questionsPerTest = IntRange(65, 75);
 /// Pearson's documented silence rule: the recording stops if the candidate
 /// doesn't start speaking within 3 s, or pauses for 3 s.
 const Duration silenceAutoStop = Duration(seconds: 3);
+
+/// Tasks whose answer window is a per-question timer in the real test
+/// (Pearson format pages, verified 2026-11-29):
+/// - Summarize Written Text: "10 minutes to write your summary"
+/// - Write Essay: "20 minutes to write your essay"
+/// - Summarize Spoken Text: "10 minutes to listen and write your summary"
+///   (the timer includes the audio).
+/// Speaking tasks are also per-item timed, but by [SpeakingTimeline], which
+/// models preparation and recording phases instead of one deadline.
+const Map<TaskType, Duration> writtenItemTimeLimits = {
+  TaskType.summarizeWrittenText: Duration(minutes: 10),
+  TaskType.writeEssay: Duration(minutes: 20),
+  TaskType.summarizeSpokenText: Duration(minutes: 10),
+};
+
+/// Item time limit for exam slots, or null when the item is only
+/// section-timed (Reading; Listening except SST).
+Duration? itemTimeLimit(TaskType type) => writtenItemTimeLimits[type];
+
+/// Speaking tasks for which Pearson states the 3-second silence rule
+/// (recording stops if speech does not start within 3 s, or pauses for 3 s).
+/// Stated for Answer Short Question, "This also applies to … Read aloud,
+/// Repeat Sentence, Describe Image and Re-tell Lecture". It is NOT stated for
+/// Summarize Group Discussion, Respond to a Situation or Personal
+/// Introduction, so it is not applied to them (decision D-09).
+const Set<TaskType> silenceRuleTasks = {
+  TaskType.answerShortQuestion,
+  TaskType.readAloud,
+  TaskType.repeatSentence,
+  TaskType.describeImage,
+  TaskType.retellLecture,
+};
+
+/// Our implementation tolerance (not a Pearson rule): an answer that reaches
+/// the authority within this time after a deadline is still accepted. This
+/// lets the client auto-submit the draft at expiry despite network latency.
+const Duration submitGrace = Duration(seconds: 5);

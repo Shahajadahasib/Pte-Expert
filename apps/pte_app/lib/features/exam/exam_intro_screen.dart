@@ -81,6 +81,12 @@ class _ExamIntroScreenState extends State<ExamIntroScreen> {
                 '• There are no hints, answers or feedback until the end.\n'
                 '• If the app closes, you can resume. The timer keeps running.',
               ),
+              const SizedBox(height: 12),
+              Text(
+                miniMockSectionNote,
+                key: const ValueKey('timing-note'),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
               const SizedBox(height: 24),
               if (active != null)
                 FilledButton.icon(

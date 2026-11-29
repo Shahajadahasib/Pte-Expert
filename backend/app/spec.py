@@ -34,3 +34,16 @@ TASK_ORDER: dict[str, int] = {t: i for i, t in enumerate(TASK_SECTION)}
 SECTION_ORDER = [SPEAKING_WRITING, READING, LISTENING]
 SCORED_TASKS = [t for t in TASK_SECTION if t != "personalIntroduction"]
 assert len(SCORED_TASKS) == 22
+
+# Per-question timers (Pearson format pages, verified 2026-11-29). Mirrors
+# pte_core `writtenItemTimeLimits`; SST's 10 minutes include the audio.
+ITEM_SECONDS: dict[str, int] = {
+    "summarizeWrittenText": 600,
+    "writeEssay": 1200,
+    "summarizeSpokenText": 600,
+}
+
+# Speaking tasks for which Pearson states the 3-second silence rule.
+SILENCE_RULE_TASKS = frozenset(
+    {"answerShortQuestion", "readAloud", "repeatSentence", "describeImage", "retellLecture"}
+)

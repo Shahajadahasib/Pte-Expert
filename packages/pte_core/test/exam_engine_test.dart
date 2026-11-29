@@ -53,6 +53,37 @@ void main() {
       expect(st.stopReason, StopReason.silenceAfterSpeech);
     });
 
+    test('silence rule is not applied where Pearson does not state it', () {
+      for (final t in [
+        TaskType.summarizeGroupDiscussion,
+        TaskType.respondToSituation,
+        TaskType.personalIntroduction,
+      ]) {
+        final tl = SpeakingTimeline.forTask(t, promptAudio: s(5));
+        final start = tl.recordingStartsAt;
+        // No speech for 10 s after the mic opens: still recording.
+        expect(tl.stateAt(start + s(10)).phase, SpeakingPhase.recording,
+            reason: '$t');
+      }
+    });
+
+    test('silence rule applies to the five tasks Pearson names', () {
+      expect(silenceRuleTasks, {
+        TaskType.answerShortQuestion,
+        TaskType.readAloud,
+        TaskType.repeatSentence,
+        TaskType.describeImage,
+        TaskType.retellLecture,
+      });
+    });
+
+    test('Read Aloud windows can be set per item', () {
+      final tl = SpeakingTimeline.forTask(TaskType.readAloud,
+          prepOverride: s(30), recordWindowOverride: s(35));
+      expect(tl.recordingStartsAt, s(30));
+      expect(tl.recordingEndsAt, s(65));
+    });
+
     test('writing tasks are rejected', () {
       expect(() => SpeakingTimeline.forTask(TaskType.writeEssay),
           throwsArgumentError);
@@ -147,10 +178,27 @@ void main() {
           () => e.submitCurrent(0, {}, t0), throwsA(isA<ExamRuleViolation>()));
     });
 
-    test('late submission after deadline is rejected', () {
+    test('late submission after deadline + grace is rejected', () {
       final e = make();
-      expect(() => e.submitCurrent(0, {}, t0.add(m(10))),
-          throwsA(isA<ExamRuleViolation>()));
+      expect(
+        () => e.submitCurrent(0, {}, t0.add(m(10)).add(submitGrace).add(s(1))),
+        throwsA(isA<ExamRuleViolation>()),
+      );
+    });
+
+    test('auto-submission within the grace period is accepted', () {
+      final e = make();
+      e.submitCurrent(0, {'text': 'draft'}, t0.add(m(10)).add(s(3)));
+      expect(e.responses[0], {'text': 'draft'});
+    });
+
+    test('pre-1.5 saved sessions (no item timers) still load', () {
+      final legacy = make().toJson()..remove('itemDeadlines');
+      final restored = ExamSession.fromJson(
+        (jsonDecode(jsonEncode(legacy)) as Map).cast<String, Object?>(),
+      );
+      expect(restored.itemDeadlines, isEmpty);
+      expect(restored.current!.seq, 0);
     });
 
     test('finish ends the attempt early', () {

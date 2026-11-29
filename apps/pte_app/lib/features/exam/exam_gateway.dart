@@ -15,6 +15,7 @@ class ExamView {
     required this.currentItem,
     required this.sectionRemaining,
     required this.observedAt,
+    this.itemRemaining,
   });
 
   final String attemptId;
@@ -25,8 +26,15 @@ class ExamView {
   /// Exam-safe item (no answer key, model answer or explanation).
   final Item? currentItem;
 
-  /// Section time left when this view was produced.
+  /// Time left until the current item closes (the earlier of its own timer
+  /// and the section deadline) when this view was produced.
   final Duration sectionRemaining;
+
+  /// Time left on the current question's own timer (SWT/WE/SST), or null when
+  /// the item is only section-timed.
+  final Duration? itemRemaining;
+
+  bool get hasItemTimer => itemRemaining != null;
 
   /// Local time when this view was produced. Used to count down between
   /// server round trips.
@@ -121,7 +129,8 @@ class LocalExamGateway implements ExamGateway {
       totalItems: s.slots.length,
       currentSeq: c?.seq,
       currentItem: item?.forExam(),
-      sectionRemaining: s.remainingInSection(clock()),
+      sectionRemaining: s.remaining(clock()),
+      itemRemaining: s.remainingInItem(clock()),
       observedAt: clock(),
     );
   }
@@ -234,11 +243,12 @@ class LocalExamGateway implements ExamGateway {
   Future<void> discard(String attemptId) => store.clear();
 }
 
-/// Builds the demo mini mock from the items available on the device.
+/// Builds the mini mock from the items available on the device.
 ///
-/// It is not a full-length test. Full mocks need audio tasks (Phase 2) and
-/// the blueprint service (Phase 9). Section allowances are demo values:
-/// Part 1 is the 10 min SWT window, and Reading uses a shortened 12 min.
+/// It is not a full-length test. Question timers follow Pearson (SWT gets its
+/// own 10-minute timer via [ExamSlot.forTask]). **Section limits are custom
+/// practice values** ([miniMockSectionNote]): Pearson publishes only
+/// approximate section ranges.
 ExamSession buildMiniMock(List<Item> items, String attemptId) {
   final ordered = [...items]
     ..sort((a, b) => a.type.index.compareTo(b.type.index));
@@ -253,12 +263,7 @@ ExamSession buildMiniMock(List<Item> items, String attemptId) {
     attemptId: attemptId,
     slots: [
       for (var i = 0; i < usable.length; i++)
-        ExamSlot(
-          seq: i,
-          itemId: usable[i].id,
-          type: usable[i].type,
-          section: usable[i].spec.section,
-        ),
+        ExamSlot.forTask(seq: i, itemId: usable[i].id, type: usable[i].type),
     ],
     sectionDurations: const {
       Section.speakingWriting: Duration(minutes: 10),
@@ -266,3 +271,10 @@ ExamSession buildMiniMock(List<Item> items, String attemptId) {
     },
   );
 }
+
+/// Shown wherever mini-mock timing appears (TD-03).
+const String miniMockSectionNote =
+    'Section time limits in this mini mock are custom practice values '
+    '(Pearson publishes only approximate section ranges). Question timers '
+    'follow Pearson: Summarize Written Text 10 min, Write Essay 20 min, '
+    'Summarize Spoken Text 10 min.';

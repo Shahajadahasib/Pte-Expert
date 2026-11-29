@@ -155,6 +155,8 @@ class TestFormItem(Base):
     seq: Mapped[int] = mapped_column(Integer, primary_key=True)
     section: Mapped[str] = mapped_column(String(20))
     item_version_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("item_version.id"))
+    # Per-question timer in seconds (SWT/WE/SST), null when section-timed only.
+    item_seconds: Mapped[int | None] = mapped_column(Integer)
 
 
 class ExamAttempt(Base):
@@ -166,6 +168,7 @@ class ExamAttempt(Base):
     status: Mapped[str] = mapped_column(String(16), default="in_progress")
     current_seq: Mapped[int] = mapped_column(Integer, default=0)
     section_deadlines: Mapped[dict] = mapped_column(Json, default=dict)
+    item_deadlines: Mapped[dict] = mapped_column(Json, default=dict)
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     submitted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 

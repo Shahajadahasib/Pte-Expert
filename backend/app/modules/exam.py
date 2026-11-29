@@ -14,7 +14,7 @@ from ..auth import Principal, get_principal, require_roles, utcnow
 from ..db import get_db
 from ..models import ExamAttempt, Item, ItemResponse, ItemScore, ItemVersion, TestForm, TestFormItem
 from ..scoring.dispatch import NotScorableHere, score
-from ..spec import SECTION_ORDER, TASK_ORDER, TASK_SECTION
+from ..spec import ITEM_SECONDS, SECTION_ORDER, TASK_ORDER, TASK_SECTION
 from .exam_engine import EngineState, ExamRuleViolation
 from .schemas import AttemptOut, ExamItemOut, ExamResponseIn, TestFormCreate
 
@@ -55,6 +55,7 @@ def create_form(
                 seq=seq,
                 section=TASK_SECTION[item.task_type],
                 item_version_id=iv.id,
+                item_seconds=ITEM_SECONDS.get(item.task_type),
             )
         )
     db.commit()
@@ -75,8 +76,12 @@ def _engine(a: ExamAttempt, slots: list[TestFormItem], form: TestForm) -> Engine
     return EngineState(
         sections=[s.section for s in slots],
         section_seconds=form.section_seconds,
+        item_seconds=[s.item_seconds for s in slots],
         current_seq=a.current_seq,
         deadlines={k: datetime.fromisoformat(v) for k, v in a.section_deadlines.items()},
+        item_deadlines={
+            int(k): datetime.fromisoformat(v) for k, v in (a.item_deadlines or {}).items()
+        },
         submitted=a.status != "in_progress",
     )
 
@@ -84,6 +89,7 @@ def _engine(a: ExamAttempt, slots: list[TestFormItem], form: TestForm) -> Engine
 def _save(a: ExamAttempt, e: EngineState, now: datetime) -> None:
     a.current_seq = e.current_seq
     a.section_deadlines = {k: v.isoformat() for k, v in e.deadlines.items()}
+    a.item_deadlines = {str(k): v.isoformat() for k, v in e.item_deadlines.items()}
     if e.submitted and a.status == "in_progress":
         a.status = "submitted"
         a.submitted_at = now
@@ -113,7 +119,11 @@ def _view(db: Session, a: ExamAttempt, slots, e: EngineState, now: datetime) -> 
         status=a.status,
         total_items=len(slots),
         current=current,
-        section_remaining_seconds=int(e.remaining(now).total_seconds()),
+        remaining_seconds=int(e.remaining(now).total_seconds()),
+        section_remaining_seconds=int(e.section_remaining(now).total_seconds()),
+        item_remaining_seconds=(
+            None if (ir := e.item_remaining(now)) is None else int(ir.total_seconds())
+        ),
         server_time=now,
     )
 
@@ -131,6 +141,10 @@ def available_forms(
                 "name": f.name,
                 "total_items": len(_slots(db, f.id)),
                 "section_seconds": f.section_seconds,
+                # Pearson publishes only approximate section ranges, so section
+                # limits are always our choice; question timers follow Pearson.
+                "section_timing": "custom",
+                "item_timers": "pearson",
             }
         )
     return out
@@ -166,7 +180,11 @@ def start(
         raise HTTPException(404, "not found")
     slots = _slots(db, form.id)
     a = ExamAttempt(user_id=p.user_id, test_form_id=form.id, started_at=now)
-    e = EngineState(sections=[s.section for s in slots], section_seconds=form.section_seconds)
+    e = EngineState(
+        sections=[s.section for s in slots],
+        section_seconds=form.section_seconds,
+        item_seconds=[s.item_seconds for s in slots],
+    )
     e.start(now)
     _save(a, e, now)
     db.add(a)

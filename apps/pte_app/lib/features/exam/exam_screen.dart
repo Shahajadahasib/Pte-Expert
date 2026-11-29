@@ -28,6 +28,20 @@ class _ExamScreenState extends State<ExamScreen> with WidgetsBindingObserver {
   bool _finishing = false;
   String? _networkError;
 
+  /// Exactly one submission (manual Next or auto-submit) may be in flight.
+  bool _submitting = false;
+
+  /// The question whose "Next?" dialog is open, if any.
+  int? _dialogSeq;
+
+  /// True once the current question's local countdown reached zero. The
+  /// answer is frozen from then on (Review 1, R2).
+  bool get _expiredLocally => _view.remainingAt(_svc.clock()) == Duration.zero;
+
+  /// Input and navigation are locked while submitting, after expiry, or
+  /// while leaving the exam.
+  bool get _locked => _submitting || _finishing || _expiredLocally;
+
   AppServices get _svc => widget.services;
 
   @override
@@ -67,13 +81,26 @@ class _ExamScreenState extends State<ExamScreen> with WidgetsBindingObserver {
     if (moved) {
       _svc.examStore.clearDraft();
       _loadDraft();
+      _closeStaleDialog();
     }
     if (next.submitted) _finish();
   }
 
+  /// A "Next?" dialog belongs to one question. If that question has closed
+  /// (expired or auto-submitted), the dialog is dismissed.
+  void _closeStaleDialog() {
+    if (_dialogSeq != null &&
+        (_dialogSeq != _view.currentSeq || _expiredLocally) &&
+        mounted) {
+      _dialogSeq = null;
+      Navigator.of(context, rootNavigator: true).pop(false);
+    }
+  }
+
   Future<void> _tick() async {
-    if (!mounted || _busy) return;
+    if (!mounted || _busy || _submitting) return;
     if (_view.remainingAt(_svc.clock()) == Duration.zero) {
+      _closeStaleDialog();
       await _autoSubmitDraft();
       await _refresh();
     } else {
@@ -84,22 +111,41 @@ class _ExamScreenState extends State<ExamScreen> with WidgetsBindingObserver {
   /// When the question (or section) time runs out, the answer typed so far is
   /// submitted, as in the real test. The server accepts it within its short
   /// grace window; otherwise the item is recorded as unanswered.
+  ///
+  /// An empty draft is not submitted: "unanswered" is the same outcome, and
+  /// sending an empty answer would only add a request.
+  ///
+  /// Limitation: the server accepts an answer up to 5 s after its deadline
+  /// (D-18). The client freezes input at its own countdown, derived from the
+  /// server's remaining time at the last response, so the frozen answer can
+  /// differ from the server deadline by up to the network latency of that
+  /// response. The grace cannot prove the answer was final before the
+  /// deadline; it only bounds the difference.
   Future<void> _autoSubmitDraft() async {
     final seq = _view.currentSeq;
-    if (seq == null || _response.isEmpty || _busy) return;
-    _busy = true;
+    if (seq == null || _response.isEmpty || _submitting) return;
+    final frozen = Map<String, Object?>.unmodifiable(_response);
+    await _submit(seq, frozen);
+  }
+
+  /// The single submission path (manual or automatic).
+  Future<void> _submit(int seq, Map<String, Object?> answer) async {
+    if (_submitting) return;
+    setState(() => _submitting = true);
     try {
-      final next = await _svc.examGateway.submit(
-        _view.attemptId,
-        seq,
-        _response,
-      );
+      final next = await _svc.examGateway.submit(_view.attemptId, seq, answer);
       if (mounted) setState(() => _apply(next));
+    } on ExamRejected {
+      // Too late or out of order: the refresh shows the authoritative state.
     } on Object {
-      // Rejected (too late) or offline: the refresh below shows the
-      // authoritative state.
+      if (mounted) {
+        setState(
+          () => _networkError =
+              'Your answer is saved on this device. Tap Next again when online.',
+        );
+      }
     } finally {
-      _busy = false;
+      if (mounted) setState(() => _submitting = false);
     }
   }
 
@@ -124,7 +170,8 @@ class _ExamScreenState extends State<ExamScreen> with WidgetsBindingObserver {
 
   Future<void> _next() async {
     final seq = _view.currentSeq;
-    if (seq == null) return;
+    if (seq == null || _locked) return;
+    _dialogSeq = seq;
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -143,29 +190,11 @@ class _ExamScreenState extends State<ExamScreen> with WidgetsBindingObserver {
         ],
       ),
     );
-    if (ok != true || !mounted) return;
-    _busy = true;
-    try {
-      final next = await _svc.examGateway.submit(
-        _view.attemptId,
-        seq,
-        _response,
-      );
-      if (mounted) setState(() => _apply(next));
-    } on ExamRejected {
-      // e.g. the section expired while the dialog was open.
-      _busy = false;
-      await _refresh();
-    } on Object {
-      if (mounted) {
-        setState(
-          () => _networkError =
-              'Your answer is saved on this device. Tap Next again when online.',
-        );
-      }
-    } finally {
-      _busy = false;
-    }
+    if (_dialogSeq == seq) _dialogSeq = null;
+    // Ignore a confirmation that no longer applies to the current question.
+    if (ok != true || !mounted || _view.currentSeq != seq || _locked) return;
+    await _submit(seq, Map<String, Object?>.unmodifiable(_response));
+    if (mounted && _view.currentSeq == seq) await _refresh();
   }
 
   void _finish() {
@@ -235,6 +264,7 @@ class _ExamScreenState extends State<ExamScreen> with WidgetsBindingObserver {
                   ItemView(
                     key: ValueKey('exam-item-$seq'),
                     item: item,
+                    readOnly: _locked,
                     response: _response,
                     onChanged: (r) {
                       setState(() => _response = r);
@@ -253,7 +283,7 @@ class _ExamScreenState extends State<ExamScreen> with WidgetsBindingObserver {
               children: [
                 FilledButton(
                   key: const ValueKey('next'),
-                  onPressed: item == null ? null : _next,
+                  onPressed: item == null || _locked ? null : _next,
                   child: const Text('Next'),
                 ),
               ],

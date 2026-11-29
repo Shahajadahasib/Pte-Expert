@@ -1,0 +1,205 @@
+$ dart analyze --fatal-infos
+Analyzing pte_core...
+No issues found!
+$ dart test -r expanded
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading test/spec_test.dart
+00:00 +0: test/spec_test.dart: there are exactly 22 scored task types
+00:00 +1: test/catalogue_parity_test.dart: catalogue covers every task type in official order
+00:00 +2: test/catalogue_parity_test.dart: catalogue covers every task type in official order
+00:00 +3: test/catalogue_parity_test.dart: catalogue covers every task type in official order
+00:00 +4: test/spec_test.dart: item count ranges can produce a 65-75 question test
+00:00 +5: test/catalogue_parity_test.dart: personalIntroduction matches task_specs.dart
+00:00 +6: test/catalogue_parity_test.dart: personalIntroduction matches task_specs.dart
+00:00 +7: test/catalogue_parity_test.dart: personalIntroduction matches task_specs.dart
+00:00 +8: test/spec_test.dart: human content review list matches the Score Guide
+00:00 +9: test/catalogue_parity_test.dart: readAloud matches task_specs.dart
+00:00 +10: test/spec_test.dart: uncertain facts are flagged, not hidden
+00:00 +11: test/catalogue_parity_test.dart: repeatSentence matches task_specs.dart
+00:00 +12: test/catalogue_parity_test.dart: describeImage matches task_specs.dart
+00:00 +13: test/catalogue_parity_test.dart: retellLecture matches task_specs.dart
+00:00 +14: test/catalogue_parity_test.dart: answerShortQuestion matches task_specs.dart
+00:00 +15: test/catalogue_parity_test.dart: summarizeGroupDiscussion matches task_specs.dart
+00:00 +16: test/catalogue_parity_test.dart: respondToSituation matches task_specs.dart
+00:00 +17: test/catalogue_parity_test.dart: summarizeWrittenText matches task_specs.dart
+00:00 +18: test/catalogue_parity_test.dart: writeEssay matches task_specs.dart
+00:00 +19: test/catalogue_parity_test.dart: readingWritingFillInBlanks matches task_specs.dart
+00:00 +20: test/catalogue_parity_test.dart: readingMultipleChoiceMultiple matches task_specs.dart
+00:00 +21: test/catalogue_parity_test.dart: reorderParagraphs matches task_specs.dart
+00:00 +22: test/catalogue_parity_test.dart: readingFillInBlanks matches task_specs.dart
+00:00 +23: test/catalogue_parity_test.dart: readingMultipleChoiceSingle matches task_specs.dart
+00:00 +24: test/catalogue_parity_test.dart: summarizeSpokenText matches task_specs.dart
+00:00 +25: test/catalogue_parity_test.dart: listeningMultipleChoiceMultiple matches task_specs.dart
+00:00 +26: test/catalogue_parity_test.dart: listeningFillInBlanks matches task_specs.dart
+00:00 +27: test/catalogue_parity_test.dart: highlightCorrectSummary matches task_specs.dart
+00:00 +28: test/catalogue_parity_test.dart: listeningMultipleChoiceSingle matches task_specs.dart
+00:00 +29: test/catalogue_parity_test.dart: selectMissingWord matches task_specs.dart
+00:00 +30: test/catalogue_parity_test.dart: highlightIncorrectWords matches task_specs.dart
+00:00 +31: test/catalogue_parity_test.dart: writeFromDictation matches task_specs.dart
+00:00 +32: test/catalogue_parity_test.dart: 2025-guide skill mappings that differ from older guides are pinned
+00:00 +33: test/objective_vectors_test.dart: vector file version matches engine
+00:00 +34: test/objective_vectors_test.dart: single_answer correct
+00:00 +35: test/objective_vectors_test.dart: single_answer wrong
+00:00 +36: test/objective_vectors_test.dart: single_answer unanswered
+00:00 +37: test/objective_vectors_test.dart: multiple_answers all correct
+00:00 +38: test/objective_rules_test.dart: Multiple answers (negative marking, min 0) score never negative and never above number of correct options
+00:00 +39: test/objective_rules_test.dart: Multiple answers (negative marking, min 0) score never negative and never above number of correct options
+00:00 +40: test/objective_rules_test.dart: Multiple answers (negative marking, min 0) score never negative and never above number of correct options
+00:00 +41: test/objective_rules_test.dart: Multiple answers (negative marking, min 0) score never negative and never above number of correct options
+00:00 +42: test/objective_rules_test.dart: Multiple answers (negative marking, min 0) score never negative and never above number of correct options
+00:00 +43: test/objective_rules_test.dart: Multiple answers (negative marking, min 0) score never negative and never above number of correct options
+00:00 +44: test/objective_rules_test.dart: Multiple answers (negative marking, min 0) score never negative and never above number of correct options
+00:00 +45: test/objective_rules_test.dart: Multiple answers (negative marking, min 0) score never negative and never above number of correct options
+00:00 +46: test/objective_rules_test.dart: Multiple answers (negative marking, min 0) score never negative and never above number of correct options
+00:00 +47: test/objective_rules_test.dart: Multiple answers (negative marking, min 0) score never negative and never above number of correct options
+00:00 +48: test/objective_rules_test.dart: Multiple answers (negative marking, min 0) score never negative and never above number of correct options
+00:00 +49: test/objective_vectors_test.dart: typed_blanks misspelling scores zero for blank
+00:00 +50: test/objective_rules_test.dart: Multiple answers (negative marking, min 0) empty key is a content error
+00:00 +51: test/objective_rules_test.dart: Multiple answers (negative marking, min 0) empty key is a content error
+00:00 +52: test/objective_vectors_test.dart: typed_blanks unlisted variant rejected
+00:00 +53: test/objective_rules_test.dart: Multiple answers (negative marking, min 0) feedback units are reported
+00:00 +54: test/objective_rules_test.dart: Multiple answers (negative marking, min 0) feedback units are reported
+00:00 +55: test/objective_rules_test.dart: Tasks without negative marking blanks: wrong answers never reduce the score
+00:00 +56: test/objective_vectors_test.dart: reorder perfect
+00:00 +57: test/objective_rules_test.dart: Tasks without negative marking blank count mismatch is rejected
+00:00 +58: test/objective_vectors_test.dart: reorder reversed
+00:00 +59: test/objective_vectors_test.dart: reorder reversed
+00:00 +60: test/objective_rules_test.dart: Re-order paragraphs duplicate ids in key are rejected
+00:00 +61: test/objective_vectors_test.dart: reorder first misplaced keeps later pairs
+00:00 +62: test/objective_rules_test.dart: Re-order paragraphs missed pairs are reported for feedback
+00:00 +63: test/objective_rules_test.dart: Re-order paragraphs missed pairs are reported for feedback
+00:00 +64: test/objective_rules_test.dart: Re-order paragraphs missed pairs are reported for feedback
+00:00 +65: test/objective_vectors_test.dart: reorder partial placement
+00:00 +66: test/objective_rules_test.dart: Highlight incorrect words is penalised per wrong highlight
+00:00 +67: test/objective_rules_test.dart: Highlight incorrect words is penalised per wrong highlight
+00:00 +68: test/objective_rules_test.dart: Highlight incorrect words is penalised per wrong highlight
+00:00 +69: test/objective_vectors_test.dart: highlight_incorrect_words one false positive
+00:00 +70: test/objective_rules_test.dart: Write from dictation word order does not matter (experimental policy)
+00:00 +71: test/objective_rules_test.dart: Write from dictation word order does not matter (experimental policy)
+00:00 +72: test/objective_rules_test.dart: Write from dictation word order does not matter (experimental policy)
+00:00 +73: test/objective_vectors_test.dart: write_from_dictation perfect
+00:00 +74: test/objective_vectors_test.dart: write_from_dictation perfect
+00:00 +75: test/objective_rules_test.dart: negative marking only where Pearson specifies it adding wrong answers never lowers no-penalty item types
+00:00 +76: test/objective_vectors_test.dart: write_from_dictation case and punctuation ignored
+00:00 +77: test/objective_rules_test.dart: negative marking only where Pearson specifies it MCMA and HIW subtract, floored at zero
+00:00 +78: test/objective_vectors_test.dart: write_from_dictation misspelling loses that word
+00:00 +79: test/objective_rules_test.dart: WFD assumption is stated
+00:00 +80: test/objective_vectors_test.dart: write_from_dictation extra words no penalty
+00:00 +81: test/objective_vectors_test.dart: write_from_dictation repeated reference word credited per occurrence
+00:00 +82: test/objective_vectors_test.dart: write_from_dictation variant only when listed
+00:00 +83: test/objective_vectors_test.dart: write_from_dictation empty response
+00:00 +84: test/objective_vectors_test.dart: write_from_dictation two words swapped still all correct (order ignored)
+00:00 +85: test/objective_vectors_test.dart: write_from_dictation_ordered perfect
+00:00 +86: test/objective_vectors_test.dart: write_from_dictation_ordered two words swapped loses one
+00:00 +87: test/objective_vectors_test.dart: write_from_dictation_ordered fully reversed
+00:00 +88: test/objective_vectors_test.dart: write_from_dictation_ordered extra words no penalty
+00:00 +89: test/objective_vectors_test.dart: write_from_dictation_ordered misspelling loses that word
+00:00 +90: test/objective_vectors_test.dart: write_from_dictation_ordered repeated words
+00:00 +91: test/objective_vectors_test.dart: write_from_dictation_ordered variant only when listed
+00:00 +92: test/objective_vectors_test.dart: write_from_dictation_ordered empty response
+00:00 +93: test/objective_vectors_test.dart: answer_short_question plain
+00:00 +94: test/objective_vectors_test.dart: answer_short_question with filler
+00:00 +95: test/objective_vectors_test.dart: answer_short_question hedging
+00:00 +96: test/objective_vectors_test.dart: answer_short_question wrong
+00:00 +97: test/objective_vectors_test.dart: answer_short_question multi word answer
+00:00 +98: test/objective_vectors_test.dart: answer_short_question silence
+00:00 +99: test/speech_content_test.dart: word alignment (Read Aloud content errors) perfect reading has zero errors
+00:00 +100: test/speech_content_test.dart: word alignment (Read Aloud content errors) perfect reading has zero errors
+00:00 +101: test/speech_content_test.dart: word alignment (Read Aloud content errors) perfect reading has zero errors
+00:00 +102: test/speech_content_test.dart: word alignment (Read Aloud content errors) perfect reading has zero errors
+00:00 +103: test/speech_content_test.dart: word alignment (Read Aloud content errors) perfect reading has zero errors
+00:00 +104: test/speech_content_test.dart: word alignment (Read Aloud content errors) perfect reading has zero errors
+00:00 +105: test/speech_content_test.dart: word alignment (Read Aloud content errors) perfect reading has zero errors
+00:00 +106: test/exam_engine_test.dart: SpeakingTimeline silence rule applies to the five tasks Pearson names
+00:00 +107: test/exam_engine_test.dart: SpeakingTimeline Read Aloud windows can be set per item
+00:00 +108: test/speech_content_test.dart: word alignment (Read Aloud content errors) counts replacement, omission and insertion each as one error
+00:00 +109: test/exam_engine_test.dart: SpeakingTimeline writing tasks are rejected
+00:00 +110: test/speech_content_test.dart: word alignment (Read Aloud content errors) fillers are ignored
+00:00 +111: test/exam_engine_test.dart: ExamSession cannot answer before start
+00:00 +112: test/exam_engine_test.dart: ExamSession cannot answer before start
+00:00 +113: test/speech_content_test.dart: word alignment (Read Aloud content errors) empty speech = all omissions
+00:00 +114: test/exam_engine_test.dart: ExamSession answers strictly in order; no going back
+00:00 +115: test/exam_engine_test.dart: ExamSession answers strictly in order; no going back
+00:00 +116: test/speech_content_test.dart: Repeat Sentence content band 3 even with hesitations
+00:00 +117: test/exam_engine_test.dart: ExamSession section clock starts when the section is reached
+00:00 +118: test/speech_content_test.dart: Repeat Sentence content band 2: at least half in sequence
+00:00 +119: test/exam_engine_test.dart: ExamSession expired section skips its remaining items; next starts at deadline
+00:00 +120: test/speech_content_test.dart: Repeat Sentence content band 1: under half
+00:00 +121: test/exam_engine_test.dart: ExamSession long offline gap auto-submits through every section
+00:00 +122: test/speech_content_test.dart: Repeat Sentence content band 0: almost nothing
+00:00 +123: test/exam_engine_test.dart: ExamSession late submission after deadline + grace is rejected
+00:00 +124: test/speech_content_test.dart: Repeat Sentence content band out-of-order words do not count as in sequence
+00:00 +125: test/exam_engine_test.dart: ExamSession auto-submission within the grace period is accepted
+00:00 +126: test/exam_engine_test.dart: ExamSession pre-1.5 saved sessions (no item timers) still load
+00:00 +127: test/exam_engine_test.dart: ExamSession finish ends the attempt early
+00:00 +128: test/exam_engine_test.dart: ExamSession survives JSON round trip (crash recovery)
+00:00 +129: test/timing_vectors_test.dart: grace in vectors matches engine constant
+00:00 +130: test/form_vectors_test.dart: vector version matches engine
+00:00 +131: test/timing_vectors_test.dart: SWT closes at its 10-minute question timer (plus grace)
+00:00 +132: test/form_vectors_test.dart: swt 4 words
+00:00 +133: test/form_vectors_test.dart: swt 4 words
+00:00 +134: test/timing_vectors_test.dart: submission after grace is rejected
+00:00 +135: test/form_vectors_test.dart: swt 5 words
+00:00 +136: test/timing_vectors_test.dart: Write Essay has a 20-minute question timer
+00:00 +137: test/form_vectors_test.dart: swt 75 words
+00:00 +138: test/timing_vectors_test.dart: section deadline earlier than question timer wins
+00:00 +139: test/form_vectors_test.dart: swt 76 words
+00:00 +140: test/timing_vectors_test.dart: answering early starts the next question timer at the answer time
+00:00 +141: test/form_vectors_test.dart: we 119 words
+00:00 +142: test/form_vectors_test.dart: we 119 words
+00:00 +143: test/form_vectors_test.dart: we 119 words
+00:00 +144: test/timing_vectors_test.dart: section-timed items have no question timer
+00:00 +145: test/form_vectors_test.dart: we 120 words
+00:00 +146: test/form_vectors_test.dart: we 199 words
+00:00 +147: test/form_vectors_test.dart: we 200 words
+00:00 +148: test/form_vectors_test.dart: we 300 words
+00:00 +149: test/form_vectors_test.dart: we 301 words
+00:00 +150: test/form_vectors_test.dart: we 380 words
+00:00 +151: test/form_vectors_test.dart: we 381 words
+00:00 +152: test/form_vectors_test.dart: sst 39 words
+00:00 +153: test/form_vectors_test.dart: sst 40 words
+00:00 +154: test/form_vectors_test.dart: sst 49 words
+00:00 +155: test/form_vectors_test.dart: sst 50 words
+00:00 +156: test/form_vectors_test.dart: sst 70 words
+00:00 +157: test/form_vectors_test.dart: sst 71 words
+00:00 +158: test/form_vectors_test.dart: sst 100 words
+00:00 +159: test/form_vectors_test.dart: sst 101 words
+00:00 +160: test/form_vectors_test.dart: we 250 words
+00:00 +161: test/form_vectors_test.dart: swt two sentences
+00:00 +162: test/form_vectors_test.dart: swt abbreviations not split
+00:00 +163: test/form_vectors_test.dart: swt all caps
+00:00 +164: test/form_vectors_test.dart: swt no full stop is warning only
+00:00 +165: test/form_vectors_test.dart: hyphen and contraction count once
+00:00 +166: test/form_vectors_test.dart: numbers count
+00:00 +167: test/form_rules_test.dart: word counting hyphenated and contracted words count once
+00:00 +168: test/form_rules_test.dart: word counting numbers count as words
+00:00 +169: test/form_rules_test.dart: word counting empty
+00:00 +170: test/form_rules_test.dart: Summarize Written Text form (5-75 words, one sentence) valid single sentence
+00:00 +171: test/form_rules_test.dart: Summarize Written Text form (5-75 words, one sentence) boundaries 5 and 75 accepted, 4 and 76 rejected
+00:00 +172: test/form_rules_test.dart: Summarize Written Text form (5-75 words, one sentence) two sentences gives form 0 and gates the item
+00:00 +173: test/form_rules_test.dart: Summarize Written Text form (5-75 words, one sentence) abbreviations and decimals do not split sentences
+00:00 +174: test/form_rules_test.dart: Summarize Written Text form (5-75 words, one sentence) all capitals gives form 0
+00:00 +175: test/form_rules_test.dart: Summarize Written Text form (5-75 words, one sentence) missing full stop is a warning only
+00:00 +176: test/form_rules_test.dart: Write Essay form bands 119 words -> 0
+00:00 +177: test/form_rules_test.dart: Write Essay form bands 120 words -> 1
+00:00 +178: test/form_rules_test.dart: Write Essay form bands 199 words -> 1
+00:00 +179: test/form_rules_test.dart: Write Essay form bands 200 words -> 2
+00:00 +180: test/form_rules_test.dart: Write Essay form bands 300 words -> 2
+00:00 +181: test/form_rules_test.dart: Write Essay form bands 301 words -> 1
+00:00 +182: test/form_rules_test.dart: Write Essay form bands 380 words -> 1
+00:00 +183: test/form_rules_test.dart: Write Essay form bands 381 words -> 0
+00:00 +184: test/form_rules_test.dart: Write Essay form bands no punctuation -> 0
+00:00 +185: test/form_rules_test.dart: Write Essay form bands bullets only -> 0
+00:00 +186: test/form_rules_test.dart: Summarize Spoken Text form bands 39 words -> 0
+00:00 +187: test/form_rules_test.dart: Summarize Spoken Text form bands 40 words -> 1
+00:00 +188: test/form_rules_test.dart: Summarize Spoken Text form bands 49 words -> 1
+00:00 +189: test/form_rules_test.dart: Summarize Spoken Text form bands 50 words -> 2
+00:00 +190: test/form_rules_test.dart: Summarize Spoken Text form bands 70 words -> 2
+00:00 +191: test/form_rules_test.dart: Summarize Spoken Text form bands 71 words -> 1
+00:00 +192: test/form_rules_test.dart: Summarize Spoken Text form bands 100 words -> 1
+00:00 +193: test/form_rules_test.dart: Summarize Spoken Text form bands 101 words -> 0
+00:00 +194: test/form_rules_test.dart: spelling bands
+00:00 +195: All tests passed!

@@ -2,6 +2,17 @@
 
 _Updated by Claude at each milestone. Newest entry first._
 
+## 2026-11-29: Review 1 corrections pushed (awaiting ChatGPT re-review and owner approval)
+
+- Responds to ChatGPT Review 1 (commit `3330698`). Details: `CLAUDE_RESPONSE.md`.
+- **Tests:** pte_core 195 ✓ · pte_app 53 ✓ · backend 135 ✓ · release-config check ✓ · built-app checker self-test ✓ (raw: `docs/test-evidence/2026-11-29-review1/`)
+- **Changed files:**
+  - app: `lib/widgets/items/blanks_view.dart`, `item_view.dart`, `lib/features/exam/exam_screen.dart`, `lib/config/build_config.dart`, `lib/app/app.dart`, **new** `lib/main_personal.dart`, tests `review1_regressions_test.dart`, `build_config_test.dart`
+  - backend: `app/modules/exam.py`, `content.py`, `app/scoring/dispatch.py`, `app/auth.py`, `app/models.py`, **new** migration `0003`, `scripts/mint_dev_token.py`, `seed_sample_bank.py`, tests `test_review1.py`, `conftest.py`
+  - tooling: `tool/check_release_config.py`, **new** `tool/check_built_ios_app.py`, `.github/workflows/ci.yml`
+- **Not started:** FT2 and any paid service (per owner instruction).
+
+
 ## 2026-11-29: Phase 1.5 foundation corrections implemented (awaiting owner review)
 
 - **Repository:** https://github.com/Shahajadahasib/Pte-Expert · **Branch:** `claude/pte-platform-architecture-r8h7k5`

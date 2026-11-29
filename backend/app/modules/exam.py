@@ -13,7 +13,14 @@ from sqlalchemy.orm import Session
 from ..auth import Principal, get_principal, require_roles, utcnow
 from ..db import get_db
 from ..models import ExamAttempt, Item, ItemResponse, ItemScore, ItemVersion, TestForm, TestFormItem
-from ..scoring.dispatch import NotScorableHere, score
+from ..scoring.dispatch import (
+    InvalidResponse,
+    NotScorableHere,
+    max_points,
+    score,
+    validate_response,
+)
+from ..scoring.objective import OBJECTIVE_RULES_VERSION
 from ..spec import ITEM_SECONDS, SECTION_ORDER, TASK_ORDER, TASK_SECTION
 from .exam_engine import EngineState, ExamRuleViolation
 from .schemas import AttemptOut, ExamItemOut, ExamResponseIn, TestFormCreate
@@ -100,7 +107,10 @@ def _save(db: Session, a: ExamAttempt, e: EngineState, now: datetime) -> None:
 
 
 def _load(db: Session, attempt_id: uuid.UUID, p: Principal):
-    a = db.get(ExamAttempt, attempt_id)
+    # Row lock (SELECT ... FOR UPDATE) for the rest of the transaction: every
+    # request may advance time-based state or finalise the attempt, so
+    # concurrent requests on one attempt are serialised (Review 1, R3).
+    a = db.get(ExamAttempt, attempt_id, with_for_update=True)
     # Same 404 for missing and foreign attempts (no existence leak).
     if a is None or a.user_id != p.user_id:
         raise HTTPException(404, "not found")
@@ -232,7 +242,17 @@ def answer(
         # network retry; anything else reusing the key is rejected (TD-06).
         if prior.attempt_id != a.id or prior.seq != body.seq or prior.response != body.response:
             raise HTTPException(409, "Idempotency-Key was already used for a different answer")
+        # A retry must not return stale state: apply deadlines first (R6).
+        if e.enforce_deadlines(now):
+            _save(db, a, e, now)
+            db.commit()
         return _view(db, a, slots, e, now)
+    if 0 <= body.seq < len(slots):
+        task = db.get(Item, db.get(ItemVersion, slots[body.seq].item_version_id).item_id)
+        try:
+            validate_response(task.task_type, body.response)
+        except InvalidResponse as ex:
+            raise HTTPException(422, str(ex)) from ex
     try:
         e.accept(body.seq, now)
     except ExamRuleViolation as ex:
@@ -309,33 +329,47 @@ def report(
             if resp
             else None
         )
+        status = (
+            "unanswered"
+            if resp is None
+            else "needs_ai_scoring"
+            if sc is None
+            else "invalid"
+            if sc.details.get("invalid")
+            else "form_only"
+            if sc.details.get("incomplete")
+            else "scored"
+        )
+        if resp is None and max_points(item.task_type, iv.answer_key) is None:
+            status = "unanswered"
         rows.append(
             {
                 "seq": slot.seq,
                 "task_type": item.task_type,
                 "answered": resp is not None,
-                # unanswered | scored | form_only | needs_ai_scoring
-                "scoring_status": (
-                    "unanswered"
-                    if resp is None
-                    else "needs_ai_scoring"
-                    if sc is None
-                    else "form_only"
-                    if sc.details.get("incomplete")
-                    else "scored"
-                ),
+                # unanswered | scored | invalid | form_only | needs_ai_scoring
+                "scoring_status": status,
                 "points": sc.points if sc else 0,
-                "max_points": sc.max_points if sc else None,
+                # Unanswered objective items keep their maximum (R5).
+                "max_points": sc.max_points if sc else max_points(item.task_type, iv.answer_key),
                 "incomplete": bool(sc and sc.details.get("incomplete")),
                 "rules_version": sc.rules_version if sc else None,
                 # Review content is allowed after the exam.
                 "explanation": iv.explanation,
             }
         )
+    counted = [r for r in rows if r["scoring_status"] in ("scored", "invalid", "unanswered")]
+    counted = [r for r in counted if r["max_points"] is not None]
     return {
         "attempt_id": str(a.id),
         "status": a.status,
         "items": rows,
+        # Raw objective points only; Form-only and AI-pending items excluded.
+        "objective_totals": {
+            "points": sum(r["points"] for r in counted),
+            "max_points": sum(r["max_points"] for r in counted),
+            "items_counted": len(counted),
+        },
         "estimate": None,
         "notice": "No 10-90 estimate yet: the calibration model is not validated. "
         "Scores here are unofficial and are not Pearson scores.",
@@ -356,12 +390,14 @@ def _finalize(db: Session, a: ExamAttempt) -> None:
         except NotScorableHere:
             continue  # queued for the AI pipeline in later phases
         except (KeyError, TypeError, ValueError):
+            # Recorded as invalid (not "scored"), with the item's real maximum
+            # so the missed opportunity still counts in totals (R5).
             result = {
                 "points": 0,
-                "max_points": 0,
+                "max_points": max_points(item.task_type, iv.answer_key) or 0,
                 "gated": False,
-                "details": {"error": "malformed response"},
-                "rules_version": "n/a",
+                "details": {"invalid": True, "error": "malformed response"},
+                "rules_version": OBJECTIVE_RULES_VERSION,
             }
         db.add(ItemScore(response_id=r.id, **result))
     a.status = "scored"

@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import httpx
@@ -23,8 +24,11 @@ BANK = Path(__file__).resolve().parents[2] / "apps/pte_app/assets/content/sample
 
 
 def headers(sub: str, role: str) -> dict:
+    exp = datetime.now(UTC) + timedelta(hours=1)
     t = jwt.encode(
-        {"sub": sub, "bootstrap_roles": [role]}, os.environ["PTE_DEV_JWT_SECRET"], "HS256"
+        {"sub": sub, "bootstrap_roles": [role], "exp": exp},
+        os.environ["PTE_DEV_JWT_SECRET"],
+        "HS256",
     )
     return {"Authorization": f"Bearer {t}"}
 

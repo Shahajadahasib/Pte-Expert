@@ -72,6 +72,11 @@ check('usesCleartextTraffic="true"' in debug, "debug manifest should allow clear
 # --- Dart startup guard
 app = (APP / "lib/app/app.dart").read_text()
 check("BuildConfig.resolve(" in app and "kReleaseMode" in app, "app startup must use BuildConfig.resolve")
+store_main = (APP / "lib/main.dart").read_text()
+personal_main = (APP / "lib/main_personal.dart").read_text()
+check("allowPersonal" not in store_main, "store entry point lib/main.dart must not allow personal builds")
+check("allowPersonal: true" in personal_main, "lib/main_personal.dart must be the only personal entry point")
+check("allowPersonal: allowPersonal" in app, "AppServices.create must forward allowPersonal")
 
 if errors:
     print("Release config check FAILED:")

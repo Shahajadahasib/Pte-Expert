@@ -22,7 +22,7 @@ from ..models import (
     ItemVersion,
     Review,
 )
-from ..scoring.dispatch import NotScorableHere, score
+from ..scoring.dispatch import InvalidResponse, NotScorableHere, score, validate_response
 from .item_validation import validate_item
 from .schemas import (
     AdminItemOut,
@@ -258,6 +258,10 @@ def practice_response(
     if item is None or item.status != "published":
         _404()
     iv = db.get(ItemVersion, item.current_version_id)
+    try:
+        validate_response(item.task_type, body.response)
+    except InvalidResponse as e:
+        raise HTTPException(422, str(e)) from e
     try:
         result = score(item.task_type, iv.answer_key, body.response)
     except NotScorableHere as e:

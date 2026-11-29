@@ -82,3 +82,54 @@ def score(task: str, key: dict, resp: dict) -> dict[str, Any]:
         "details": asdict(r),
         "rules_version": ob.OBJECTIVE_RULES_VERSION,
     }
+
+
+# ---- Payload bounds (Review 1, R7). Generous for real answers, small enough
+# that scoring (incl. O(n*m) ordered WFD) stays cheap.
+MAX_TEXT_CHARS = {"writeFromDictation": 1_000, "writeEssay": 6_000}
+DEFAULT_MAX_TEXT_CHARS = 2_000
+MAX_LIST_LEN = 50
+MAX_PAYLOAD_CHARS = 20_000
+
+
+class InvalidResponse(ValueError):
+    """The answer payload is malformed or too large to score."""
+
+
+def validate_response(task: str, resp: dict) -> None:
+    import json
+
+    if not isinstance(resp, dict):
+        raise InvalidResponse("response must be an object")
+    if len(json.dumps(resp)) > MAX_PAYLOAD_CHARS:
+        raise InvalidResponse("response too large")
+    text = resp.get("text")
+    if text is not None:
+        if not isinstance(text, str):
+            raise InvalidResponse("text must be a string")
+        if len(text) > MAX_TEXT_CHARS.get(task, DEFAULT_MAX_TEXT_CHARS):
+            raise InvalidResponse("text too long for this task")
+    for k in ("selected", "order", "blanks", "highlighted"):
+        v = resp.get(k)
+        if isinstance(v, list) and len(v) > MAX_LIST_LEN:
+            raise InvalidResponse(f"{k} has too many entries")
+
+
+def max_points(task: str, key: dict) -> int | None:
+    """Objective maximum for an item, derived from its answer key; None for
+    tasks without a deterministic maximum (Form-only or AI-scored) (R5)."""
+    if task in SINGLE or task == "answerShortQuestion":
+        return 1
+    if task in MULTI:
+        return len(key.get("correct") or [])
+    if task == "reorderParagraphs":
+        return max(len(key.get("order") or []) - 1, 0)
+    if task in CHOICE_BLANKS or task == "listeningFillInBlanks":
+        return len(key.get("blanks") or [])
+    if task == "highlightIncorrectWords":
+        return len(key.get("errors") or [])
+    if task == "writeFromDictation":
+        from .text import normalised_words
+
+        return len(normalised_words(key.get("reference") or ""))
+    return None

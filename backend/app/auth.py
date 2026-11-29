@@ -44,8 +44,13 @@ def _jwks_client(url: str) -> jwt.PyJWKClient:
 def decode_token(token: str, settings: Settings) -> dict:
     try:
         if settings.auth_mode == "dev":
+            # Dev tokens must expire (Review 1 R4): mint with
+            # scripts/mint_dev_token.py (default lifetime 7 days).
             return jwt.decode(
-                token, settings.dev_jwt_secret, algorithms=["HS256"], options={"require": ["sub"]}
+                token,
+                settings.dev_jwt_secret,
+                algorithms=["HS256"],
+                options={"require": ["sub", "exp"]},
             )
         key = _jwks_client(settings.oidc_jwks_url).get_signing_key_from_jwt(token)
         return jwt.decode(

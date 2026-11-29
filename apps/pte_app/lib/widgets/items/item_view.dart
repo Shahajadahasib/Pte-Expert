@@ -21,6 +21,7 @@ class ItemView extends StatelessWidget {
     required this.response,
     required this.onChanged,
     this.reveal,
+    this.readOnly = false,
   });
 
   final Item item;
@@ -28,9 +29,12 @@ class ItemView extends StatelessWidget {
   final ResponseChanged onChanged;
   final LocalScore? reveal;
 
+  /// Locks the answer without revealing anything (exam: submitting/expired).
+  final bool readOnly;
+
   @override
   Widget build(BuildContext context) {
-    final locked = reveal != null;
+    final locked = reveal != null || readOnly;
     switch (item.type) {
       case TaskType.readingMultipleChoiceSingle:
       case TaskType.readingMultipleChoiceMultiple:

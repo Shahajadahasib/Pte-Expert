@@ -36,13 +36,15 @@ class AppServices {
   /// Where exams run: on the device, or on the server (authoritative).
   late final ExamGateway examGateway;
 
-  static Future<AppServices> create() async {
+  /// [allowPersonal] is true only from `lib/main_personal.dart`.
+  static Future<AppServices> create({bool allowPersonal = false}) async {
     final prefs = await SharedPreferences.getInstance();
     final config = BuildConfig.resolve(
       isRelease: kReleaseMode,
       apiUrl: const String.fromEnvironment('PTE_API_URL'),
       devToken: const String.fromEnvironment('PTE_DEV_TOKEN'),
       purpose: const String.fromEnvironment('PTE_BUILD_PURPOSE'),
+      allowPersonal: allowPersonal,
     );
     final api = config.apiUrl;
     Future<String> token() async => config.devToken;

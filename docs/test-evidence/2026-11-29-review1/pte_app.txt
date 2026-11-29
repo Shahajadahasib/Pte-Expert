@@ -1,0 +1,63 @@
+$ flutter analyze --fatal-infos
+Analyzing pte_app...                                            
+No issues found! (ran in 1.5s)
+$ flutter test -r expanded
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /home/user/Pte-Expert-/apps/pte_app/test/exam_mode_test.dart
+00:00 +0: /home/user/Pte-Expert-/apps/pte_app/test/exam_mode_test.dart: exam body is visible on a phone-sized screen (regression)
+00:00 +1: /home/user/Pte-Expert-/apps/pte_app/test/exam_mode_test.dart: exam body is visible on a phone-sized screen (regression)
+00:00 +2: /home/user/Pte-Expert-/apps/pte_app/test/exam_mode_test.dart: exam body is visible on a phone-sized screen (regression)
+00:01 +3: /home/user/Pte-Expert-/apps/pte_app/test/practice_list_test.dart: list shows 4 groups, all types, and disables unbuilt ones
+00:01 +4: /home/user/Pte-Expert-/apps/pte_app/test/practice_list_test.dart: list shows 4 groups, all types, and disables unbuilt ones
+00:01 +5: /home/user/Pte-Expert-/apps/pte_app/test/exam_mode_test.dart: exam shows no feedback, no check button, no answers
+00:01 +6: /home/user/Pte-Expert-/apps/pte_app/test/practice_list_test.dart: writing feedback is labelled Form check only, with traits
+00:02 +7: /home/user/Pte-Expert-/apps/pte_app/test/practice_list_test.dart: writing feedback is labelled Form check only, with traits
+00:02 +8: /home/user/Pte-Expert-/apps/pte_app/test/practice_list_test.dart: writing feedback is labelled Form check only, with traits
+00:02 +9: /home/user/Pte-Expert-/apps/pte_app/test/practice_list_test.dart: writing feedback is labelled Form check only, with traits
+00:02 +10: /home/user/Pte-Expert-/apps/pte_app/test/exam_mode_test.dart: whole exam expires -> report without 10-90 estimate
+00:02 +11: /home/user/Pte-Expert-/apps/pte_app/test/exam_mode_test.dart: resume after app restart keeps position and draft
+00:03 +12: /home/user/Pte-Expert-/apps/pte_app/test/exam_mode_test.dart: resume after app restart keeps position and draft
+00:03 +13: /home/user/Pte-Expert-/apps/pte_app/test/exam_mode_test.dart: resume after app restart keeps position and draft
+00:03 +14: /home/user/Pte-Expert-/apps/pte_app/test/exam_mode_test.dart: resume after app restart keeps position and draft
+00:03 +15: /home/user/Pte-Expert-/apps/pte_app/test/exam_mode_test.dart: resume after app restart keeps position and draft
+00:03 +16: /home/user/Pte-Expert-/apps/pte_app/test/exam_mode_test.dart: resume after app restart keeps position and draft
+00:03 +17: /home/user/Pte-Expert-/apps/pte_app/test/exam_mode_test.dart: resume after app restart keeps position and draft
+00:03 +18: /home/user/Pte-Expert-/apps/pte_app/test/build_config_test.dart: release builds (store/production) refuse a compiled-in dev token
+00:04 +19: /home/user/Pte-Expert-/apps/pte_app/test/build_config_test.dart: release builds (store/production) refuse plain-http API URLs
+00:04 +20: /home/user/Pte-Expert-/apps/pte_app/test/build_config_test.dart: release builds (store/production) allow https API without token, and offline builds
+00:04 +21: /home/user/Pte-Expert-/apps/pte_app/test/build_config_test.dart: personal release build (owner device, decision D-17) may use dev token and local http, and is flagged
+00:04 +22: /home/user/Pte-Expert-/apps/pte_app/test/build_config_test.dart: personal release build (owner device, decision D-17) unknown purpose is rejected
+00:04 +23: /home/user/Pte-Expert-/apps/pte_app/test/build_config_test.dart: debug builds may use dev token and http
+00:04 +24: /home/user/Pte-Expert-/apps/pte_app/test/build_config_test.dart: non-http schemes are rejected
+00:04 +25: /home/user/Pte-Expert-/apps/pte_app/test/build_config_test.dart: Review 1 R4 store entry point can never produce a personal build
+00:04 +26: /home/user/Pte-Expert-/apps/pte_app/test/build_config_test.dart: Review 1 R4 personal build: plain HTTP only to local-network hosts
+00:04 +27: /home/user/Pte-Expert-/apps/pte_app/test/build_config_test.dart: Review 1 R4 isLocalNetworkHost edge cases
+00:04 +28: /home/user/Pte-Expert-/apps/pte_app/test/content_test.dart: sample bank parses and every item has a supported type
+00:04 +29: /home/user/Pte-Expert-/apps/pte_app/test/content_test.dart: every objective item scores full marks with its own key
+00:04 +30: /home/user/Pte-Expert-/apps/pte_app/test/content_test.dart: blank answer keys are present in the offered options
+00:04 +31: /home/user/Pte-Expert-/apps/pte_app/test/content_test.dart: re-order items: shuffled is a permutation of the key
+00:04 +32: /home/user/Pte-Expert-/apps/pte_app/test/content_test.dart: model answer for SWT passes the published form rule
+00:04 +33: /home/user/Pte-Expert-/apps/pte_app/test/content_test.dart: exam payload strips answers and explanations
+00:04 +34: /home/user/Pte-Expert-/apps/pte_app/test/home_test.dart: home offers both modes and shows the unofficial notice
+00:05 +35: /home/user/Pte-Expert-/apps/pte_app/test/teacher_mode_test.dart: MCSA: check gives score, explanation; retry resets
+00:05 +36: /home/user/Pte-Expert-/apps/pte_app/test/teacher_mode_test.dart: MCSA: check gives score, explanation; retry resets
+00:06 +37: /home/user/Pte-Expert-/apps/pte_app/test/teacher_mode_test.dart: MCMA explains negative marking
+00:06 +38: /home/user/Pte-Expert-/apps/pte_app/test/review1_regressions_test.dart: R1: dropdown blanks are independent choosing the same word in two dropdowns keeps both
+00:06 +39: /home/user/Pte-Expert-/apps/pte_app/test/review1_regressions_test.dart: R1: dropdown blanks are independent choosing the same word in two dropdowns keeps both
+00:07 +40: /home/user/Pte-Expert-/apps/pte_app/test/review1_regressions_test.dart: R1: dropdown blanks are independent choosing the same word in two dropdowns keeps both
+00:07 +41: /home/user/Pte-Expert-/apps/pte_app/test/review1_regressions_test.dart: R1: dropdown blanks are independent choosing the same word in two dropdowns keeps both
+00:07 +42: /home/user/Pte-Expert-/apps/pte_app/test/review1_regressions_test.dart: R2: exam screen locks input and navigation while a submission is in flight, input and Next are locked and no second submission starts
+00:08 +43: /home/user/Pte-Expert-/apps/pte_app/test/item_interfaces_test.dart: Re-order Paragraphs (two panels) starts with everything in Source and nothing placed
+00:08 +44: /home/user/Pte-Expert-/apps/pte_app/test/item_interfaces_test.dart: Re-order Paragraphs (two panels) starts with everything in Source and nothing placed
+00:08 +45: /home/user/Pte-Expert-/apps/pte_app/test/item_interfaces_test.dart: Re-order Paragraphs (two panels) starts with everything in Source and nothing placed
+00:08 +46: /home/user/Pte-Expert-/apps/pte_app/test/item_interfaces_test.dart: Re-order Paragraphs (two panels) tap to place in key order scores full marks
+00:09 +47: /home/user/Pte-Expert-/apps/pte_app/test/item_interfaces_test.dart: Re-order Paragraphs (two panels) move up / remove / partial placement
+00:09 +48: /home/user/Pte-Expert-/apps/pte_app/test/item_interfaces_test.dart: Re-order Paragraphs (two panels) long-press drag from Source to Your order
+00:10 +49: /home/user/Pte-Expert-/apps/pte_app/test/item_interfaces_test.dart: Reading FIB (drag and drop) tap word then gap; tap filled gap to clear
+00:10 +50: /home/user/Pte-Expert-/apps/pte_app/test/item_interfaces_test.dart: Reading FIB (drag and drop) drag words into gaps; full marks
+00:10 +51: /home/user/Pte-Expert-/apps/pte_app/test/item_interfaces_test.dart: Reading FIB (drag and drop) placing a used word in another gap swaps them
+00:10 +52: /home/user/Pte-Expert-/apps/pte_app/test/item_interfaces_test.dart: Reading FIB (drag and drop) after Check, the item is locked
+00:11 +53: All tests passed!

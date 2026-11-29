@@ -20,3 +20,16 @@ Status: `todo` · `doing` · `done (<commit>)` · `blocked (<reason>)`
 
 ## After Phase 1.5 (requires review before starting)
 Roadmap A items FT2–FT8 in `docs/12-revised-roadmap.md`.
+
+## Review 1 corrections (ChatGPT, 2026-11-29)
+
+| # | Finding | Status |
+|---|---------|--------|
+| R1 | Dropdown blanks independent | done |
+| R2 | Exam input/navigation locking, frozen answers, dialog scoping | done |
+| R3 | Row lock + unique score constraint; lazy finalisation documented (D-19) | done (in part by design) |
+| R4 | Separate personal entry point, local-only HTTP, expiring dev tokens, built-app checker | done; archive check pending on owner's Mac |
+| R5 | Max points for unanswered, `invalid` status, objective totals | done |
+| R6 | Retry enforces deadlines | done |
+| R7 | Payload bounds before scoring | done |
+| R8 | CI verified; device verification | CI done; device pending (owner) |

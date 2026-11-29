@@ -58,9 +58,14 @@ class _BlanksViewState extends State<BlanksView> {
 
   void _setBlank(int i, String? word) {
     final next = [..._blanks];
-    final from = word == null ? -1 : next.indexOf(word);
-    if (from >= 0 && from != i) {
-      next[from] = next[i]; // word moved from another gap: swap
+    // Swapping only applies to the word bank, where each word exists once.
+    // Dropdown gaps are independent: the same word may be correct in several
+    // gaps (Review 1, R1).
+    if (isWordBank && word != null) {
+      final from = next.indexOf(word);
+      if (from >= 0 && from != i) {
+        next[from] = next[i]; // word moved from another gap: swap
+      }
     }
     next[i] = word;
     widget.onChanged!({'blanks': next});

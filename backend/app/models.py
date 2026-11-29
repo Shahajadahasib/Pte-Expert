@@ -191,9 +191,14 @@ class ItemResponse(Base):
 
 
 class ItemScore(Base):
-    """Append-only (enforced by a DB trigger, see migration 0001)."""
+    """Append-only (enforced by a DB trigger, see migration 0001). At most one
+    score per response per rules version (migration 0003, Review 1 R3):
+    re-scoring with a new rules/model version appends a new row."""
 
     __tablename__ = "item_score"
+    __table_args__ = (
+        UniqueConstraint("response_id", "rules_version", name="uq_item_score_response_version"),
+    )
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=_uuid)
     response_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("item_response.id"), index=True)
     points: Mapped[int] = mapped_column(Integer)

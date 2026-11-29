@@ -119,11 +119,12 @@ class ApiExamGateway implements ExamGateway {
     Map<String, Object?> r,
   ) async => _view(
     await _call(
-      'POST',
-      '/v1/exam-attempts/$attemptId/responses',
-      body: {'seq': seq, 'response': r},
-      extra: {'Idempotency-Key': '$attemptId-$seq'},
-    ) as Map<String, dynamic>,
+          'POST',
+          '/v1/exam-attempts/$attemptId/responses',
+          body: {'seq': seq, 'response': r},
+          extra: {'Idempotency-Key': '$attemptId-$seq'},
+        )
+        as Map<String, dynamic>,
   );
 
   @override
@@ -134,10 +135,9 @@ class ApiExamGateway implements ExamGateway {
 
   @override
   Future<ExamReport> report(String attemptId) async {
-    final j = await _call(
-      'GET',
-      '/v1/exam-attempts/$attemptId/report',
-    ) as Map<String, dynamic>;
+    final j =
+        await _call('GET', '/v1/exam-attempts/$attemptId/report')
+            as Map<String, dynamic>;
     final rows = <ReportRow>[
       for (final r in (j['items'] as List).cast<Map<String, dynamic>>())
         ReportRow(

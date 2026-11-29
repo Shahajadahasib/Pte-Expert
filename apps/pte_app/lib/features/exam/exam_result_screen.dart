@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:pte_core/pte_core.dart';
 
 import '../../app/app.dart';

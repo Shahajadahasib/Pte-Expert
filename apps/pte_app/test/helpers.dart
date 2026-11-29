@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:pte_app/app/app.dart';
 import 'package:pte_app/app/settings.dart';
 import 'package:pte_app/content/content_repository.dart';
@@ -13,9 +13,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Loads the real sample bank synchronously (avoids async asset IO inside
 /// the fake-async test zone).
 List<Item> loadSampleItems() {
-  final raw = jsonDecode(
-    File('assets/content/sample_bank.json').readAsStringSync(),
-  ) as Map<String, dynamic>;
+  final raw =
+      jsonDecode(File('assets/content/sample_bank.json').readAsStringSync())
+          as Map<String, dynamic>;
   return [
     for (final j in raw['items'] as List)
       Item.fromJson((j as Map).cast<String, Object?>()),

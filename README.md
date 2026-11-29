@@ -19,7 +19,7 @@ apps/pte_app/         Flutter student app (Android / iOS / Web)
 
 ## Development
 
-Requires Flutter stable (tested with 3.50.1 / Dart 3.14).
+Requires Flutter **3.41.6** stable (Dart 3.11). CI is pinned to this version. Upgrade it deliberately, and in one place.
 
 ```bash
 # shared domain package

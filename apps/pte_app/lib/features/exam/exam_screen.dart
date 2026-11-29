@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 import '../../app/app.dart';
 import '../../widgets/items/item_view.dart';
@@ -136,7 +136,8 @@ class _ExamScreenState extends State<ExamScreen> with WidgetsBindingObserver {
     } on Object {
       if (mounted) {
         setState(
-          () => _networkError = 'Your answer is saved on this device. Tap Next again when online.',
+          () => _networkError =
+              'Your answer is saved on this device. Tap Next again when online.',
         );
       }
     } finally {

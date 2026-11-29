@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:pte_core/pte_core.dart';
 
 import '../../content/item.dart';
@@ -69,8 +69,11 @@ class ReorderView extends StatelessWidget {
             shrinkWrap: true,
             buildDefaultDragHandles: false,
             physics: const NeverScrollableScrollPhysics(),
-            onReorderItem: (oldIndex, newIndex) {
+            onReorder: (oldIndex, newIndex) {
+              // onReorder reports newIndex as if the item were still in the
+              // list, so moving down needs -1.
               final next = [...current];
+              if (newIndex > oldIndex) newIndex -= 1;
               next.insert(newIndex, next.removeAt(oldIndex));
               onChanged!({'order': next});
             },

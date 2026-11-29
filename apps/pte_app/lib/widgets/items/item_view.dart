@@ -81,3 +81,21 @@ Color? markColor(BuildContext context, {required bool? correct}) {
   final scheme = Theme.of(context).colorScheme;
   return correct ? Colors.green.shade100 : scheme.errorContainer;
 }
+
+/// Task types that have a working question screen in this build.
+const Set<TaskType> supportedPracticeTypes = {
+  TaskType.readingMultipleChoiceSingle,
+  TaskType.readingMultipleChoiceMultiple,
+  TaskType.reorderParagraphs,
+  TaskType.readingFillInBlanks,
+  TaskType.readingWritingFillInBlanks,
+  TaskType.summarizeWrittenText,
+  TaskType.writeEssay,
+};
+
+/// Task types whose current scoring is the deterministic Form check only.
+const Set<TaskType> formOnlyScoringTypes = {
+  TaskType.summarizeWrittenText,
+  TaskType.writeEssay,
+  TaskType.summarizeSpokenText,
+};

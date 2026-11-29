@@ -153,6 +153,7 @@ class ApiExamGateway implements ExamGateway {
           points: r['points'] as int,
           maxPoints: r['max_points'] as int?,
           incomplete: r['incomplete'] as bool,
+          needsAiScoring: r['scoring_status'] == 'needs_ai_scoring',
           item: Item(
             id: '$attemptId-${r['seq']}',
             type: TaskType.values.byName(r['task_type'] as String),

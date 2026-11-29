@@ -56,6 +56,7 @@ class ReportRow {
     required this.incomplete,
     this.item,
     this.localScore,
+    this.needsAiScoring = false,
   });
   final int seq;
   final TaskType type;
@@ -69,6 +70,10 @@ class ReportRow {
   /// Full item with explanation. Review is allowed after the exam.
   final Item? item;
   final LocalScore? localScore;
+
+  /// Answered, but the task needs AI scoring that is not connected yet.
+  /// Must never be displayed as a score of 0.
+  final bool needsAiScoring;
 }
 
 class ExamReport {

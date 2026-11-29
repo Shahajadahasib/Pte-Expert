@@ -146,6 +146,17 @@ void main() {
             'rules_version': null,
             'explanation': {},
           },
+          {
+            'seq': 2,
+            'task_type': 'readAloud',
+            'answered': true,
+            'scoring_status': 'needs_ai_scoring',
+            'points': 0,
+            'max_points': null,
+            'incomplete': false,
+            'rules_version': null,
+            'explanation': {},
+          },
         ],
       }),
     );
@@ -154,5 +165,6 @@ void main() {
     expect(r.unanswered, 1);
     expect(r.rows.first.incomplete, isTrue);
     expect(r.rows.first.item!.explanation!['summary'], 's');
+    expect(r.rows.last.needsAiScoring, isTrue);
   });
 }

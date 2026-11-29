@@ -33,7 +33,9 @@ class ExamResultScreen extends StatelessWidget {
             return const Center(child: CircularProgressIndicator());
           }
           var points = 0, max = 0;
-          for (final r in report.rows.where((r) => !r.incomplete)) {
+          for (final r in report.rows.where(
+            (r) => !r.incomplete && !r.needsAiScoring,
+          )) {
             points += r.points;
             max += r.maxPoints ?? 0;
           }
@@ -57,6 +59,8 @@ class ExamResultScreen extends StatelessWidget {
                   subtitle: Text(
                     !r.answered
                         ? 'Not answered'
+                        : r.needsAiScoring
+                        ? 'Answered (needs AI scoring, not connected yet)'
                         : r.incomplete
                         ? 'Form ${r.points} / ${r.maxPoints} '
                               '(content scoring not available yet)'

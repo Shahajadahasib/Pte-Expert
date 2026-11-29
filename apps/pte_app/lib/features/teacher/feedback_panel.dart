@@ -124,11 +124,20 @@ class FeedbackPanel extends StatelessWidget {
                   ),
             ],
             if (form != null) ...[
+              const IncompleteScoringBanner(
+                key: ValueKey('form-only-banner'),
+                text:
+                    'Form check only. This is not a writing score. Content, '
+                    'grammar, vocabulary and the other traits are not '
+                    'assessed yet.',
+              ),
+              const SizedBox(height: 8),
               Text(
                 'Form: ${form.band} / ${form.maxBand}',
                 key: const ValueKey('form-text'),
                 style: t.titleLarge,
               ),
+              TraitStatusList(type: item.type, formBand: form.band),
               Text('Words: ${form.wordCount}'),
               if (form.gatesItemToZero)
                 const Text(
@@ -140,12 +149,7 @@ class FeedbackPanel extends StatelessWidget {
                   explanation: explainFormIssue(issue, item.type),
                   isWarning: form.warnings.contains(issue),
                 ),
-              const SizedBox(height: 8),
-              Text(
-                'Content, grammar and vocabulary scoring needs the AI writing '
-                'engine, which is not connected in this build.',
-                style: t.bodySmall,
-              ),
+
               if (item.modelAnswer != null) ...[
                 const SizedBox(height: 8),
                 Text('Model answer', style: t.titleSmall),
@@ -196,4 +200,93 @@ class _IssueTile extends StatelessWidget {
       ),
     ],
   );
+}
+
+/// Prominent label for results that are not a complete assessment (TD-09).
+class IncompleteScoringBanner extends StatelessWidget {
+  const IncompleteScoringBanner({super.key, required this.text});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: scheme.tertiaryContainer,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.info_outline, color: scheme.onTertiaryContainer),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              text,
+              style: TextStyle(color: scheme.onTertiaryContainer),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Every Pearson trait for the task with its status in this build. Only Form
+/// is assessed; the rest are explicitly "not assessed yet". No total is shown.
+class TraitStatusList extends StatelessWidget {
+  const TraitStatusList({
+    super.key,
+    required this.type,
+    required this.formBand,
+  });
+  final TaskType type;
+  final int formBand;
+
+  static String traitName(Trait t) => switch (t) {
+    Trait.content => 'Content',
+    Trait.form => 'Form',
+    Trait.pronunciation => 'Pronunciation',
+    Trait.oralFluency => 'Oral fluency',
+    Trait.grammar => 'Grammar',
+    Trait.vocabulary => 'Vocabulary',
+    Trait.vocabularyRange => 'Vocabulary range',
+    Trait.spelling => 'Spelling',
+    Trait.developmentStructureCoherence =>
+      'Development, structure and coherence',
+    Trait.generalLinguisticRange => 'General linguistic range',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final traits = taskSpecs[type]!.traitMax;
+    return Column(
+      key: const ValueKey('trait-status'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final e in traits.entries)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 2),
+            child: Row(
+              children: [
+                Icon(
+                  e.key == Trait.form
+                      ? Icons.check_circle
+                      : Icons.remove_circle_outline,
+                  size: 18,
+                ),
+                const SizedBox(width: 6),
+                Expanded(child: Text(traitName(e.key))),
+                Text(
+                  e.key == Trait.form
+                      ? '$formBand / ${e.value}'
+                      : 'not assessed yet (0–${e.value})',
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
 }

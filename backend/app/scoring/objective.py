@@ -13,7 +13,15 @@ from itertools import pairwise
 
 from .text import normalise_token, normalised_words
 
-OBJECTIVE_RULES_VERSION = "objective-1.0.0"
+# 1.1.0: added the order-sensitive Write from Dictation variant (D-08).
+OBJECTIVE_RULES_VERSION = "objective-1.1.0"
+
+WFD_ASSUMPTION_NOTE = (
+    "Pearson awards one point per correct word spelled correctly but does not "
+    "publish how word order is matched. We show two results: 'words correct' "
+    "(order ignored) and 'words in order' (longest in-order match). Neither is "
+    "claimed to reproduce Pearson's scoring."
+)
 
 
 @dataclass(frozen=True)
@@ -144,6 +152,46 @@ def score_write_from_dictation(
             missed.append(i)
     extras = [w for w, n in pool.items() for _ in range(n)]
     return ObjectiveScore(len(correct), len(ref), correct, extras, missed)
+
+
+def score_write_from_dictation_ordered(
+    response: str,
+    reference: str,
+    accepted_variants: Mapping[str, Iterable[str]] | None = None,
+) -> ObjectiveScore:
+    """Order-sensitive WFD variant (D-08): longest in-order match of reference
+    words. [ASSUMPTION S1] One of two reported results; see WFD_ASSUMPTION_NOTE."""
+    ref = normalised_words(reference)
+    if not ref:
+        raise ValueError("reference must contain words")
+    res = normalised_words(response)
+    variants = {
+        normalise_token(k): {normalise_token(v) for v in vs}
+        for k, vs in (accepted_variants or {}).items()
+    }
+
+    def same(r: str, w: str) -> bool:
+        return r == w or w in variants.get(r, set())
+
+    n, m = len(ref), len(res)
+    dp = [[0] * (m + 1) for _ in range(n + 1)]
+    for i in range(n - 1, -1, -1):
+        for j in range(m - 1, -1, -1):
+            dp[i][j] = (
+                dp[i + 1][j + 1] + 1 if same(ref[i], res[j]) else max(dp[i + 1][j], dp[i][j + 1])
+            )
+    matched: list[int] = []
+    i = j = 0
+    while i < n and j < m:
+        if same(ref[i], res[j]):
+            matched.append(i)
+            i += 1
+            j += 1
+        elif dp[i + 1][j] >= dp[i][j + 1]:
+            i += 1
+        else:
+            j += 1
+    return ObjectiveScore(len(matched), n, matched, [], [x for x in range(n) if x not in matched])
 
 
 def score_answer_short_question(

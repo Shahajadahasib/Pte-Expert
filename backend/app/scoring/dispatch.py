@@ -58,9 +58,21 @@ def score(task: str, key: dict, resp: dict) -> dict[str, Any]:
     elif task == "highlightIncorrectWords":
         r = ob.score_highlight_incorrect_words(resp.get("highlighted") or [], key["errors"])
     elif task == "writeFromDictation":
-        r = ob.score_write_from_dictation(
-            str(resp.get("text") or ""), key["reference"], key.get("variants")
-        )
+        text = str(resp.get("text") or "")
+        r = ob.score_write_from_dictation(text, key["reference"], key.get("variants"))
+        ordered = ob.score_write_from_dictation_ordered(text, key["reference"], key.get("variants"))
+        # D-08: both results are reported; `points` is the order-insensitive one.
+        return {
+            "points": r.points,
+            "max_points": r.max_points,
+            "gated": False,
+            "details": {
+                **asdict(r),
+                "order_sensitive_points": ordered.points,
+                "assumption": ob.WFD_ASSUMPTION_NOTE,
+            },
+            "rules_version": ob.OBJECTIVE_RULES_VERSION,
+        }
     else:
         raise NotScorableHere(task)
     return {

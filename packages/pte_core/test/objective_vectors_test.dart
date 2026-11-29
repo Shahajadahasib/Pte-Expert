@@ -86,6 +86,20 @@ void main() {
     expect(r.maxPoints, c['max']);
   });
 
+  cases('write_from_dictation_ordered', (c) {
+    final variants = <String, Set<String>>{
+      for (final e in ((c['variants'] ?? {}) as Map).entries)
+        e.key as String: strSet(e.value),
+    };
+    final r = scoreWriteFromDictationOrdered(
+      response: c['response'],
+      reference: c['reference'],
+      acceptedVariants: variants,
+    );
+    expect(r.points, c['points']);
+    expect(r.maxPoints, c['max']);
+  });
+
   cases('answer_short_question', (c) {
     final r = scoreAnswerShortQuestion(
         transcript: c['transcript'],

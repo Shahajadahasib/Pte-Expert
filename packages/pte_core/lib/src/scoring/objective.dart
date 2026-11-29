@@ -1,7 +1,15 @@
 import 'text.dart';
 
 /// Version of the objective rule set. Stored with every score.
-const String objectiveRulesVersion = 'objective-1.0.0';
+/// 1.1.0: added the order-sensitive Write from Dictation variant (D-08).
+const String objectiveRulesVersion = 'objective-1.1.0';
+
+/// Shown next to Write from Dictation results (decision D-08).
+const String wfdAssumptionNote =
+    'Pearson awards one point per correct word spelled correctly but does not '
+    'publish how word order is matched. We show two results: "words correct" '
+    '(order ignored) and "words in order" (longest in-order match). Neither is '
+    "claimed to reproduce Pearson's scoring.";
 
 /// Result of scoring one objective item.
 class ObjectiveScore {
@@ -239,6 +247,61 @@ ObjectiveScore scoreWriteFromDictation({
     correctUnits: correct,
     incorrectUnits: extras,
     missedUnits: missed,
+  );
+}
+
+/// Write from Dictation, **order-sensitive** variant (decision D-08):
+/// points = length of the longest common subsequence of reference words and
+/// response words (case-insensitive, punctuation ignored, listed spelling
+/// variants accepted). [ASSUMPTION S1] This is one of two reported results;
+/// see [wfdAssumptionNote].
+ObjectiveScore scoreWriteFromDictationOrdered({
+  required String response,
+  required String reference,
+  Map<String, Set<String>> acceptedVariants = const {},
+}) {
+  final ref = normalisedWords(reference);
+  if (ref.isEmpty) {
+    throw ArgumentError.value(reference, 'reference', 'must contain words');
+  }
+  final res = normalisedWords(response);
+  final variants = {
+    for (final e in acceptedVariants.entries)
+      normaliseToken(e.key): e.value.map(normaliseToken).toSet(),
+  };
+  bool same(String r, String w) =>
+      r == w || (variants[r]?.contains(w) ?? false);
+  // dp[i][j] = LCS of ref[i..] and res[j..]
+  final dp =
+      List.generate(ref.length + 1, (_) => List<int>.filled(res.length + 1, 0));
+  for (var i = ref.length - 1; i >= 0; i--) {
+    for (var j = res.length - 1; j >= 0; j--) {
+      dp[i][j] = same(ref[i], res[j])
+          ? dp[i + 1][j + 1] + 1
+          : (dp[i + 1][j] > dp[i][j + 1] ? dp[i + 1][j] : dp[i][j + 1]);
+    }
+  }
+  final matched = <int>[];
+  var i = 0, j = 0;
+  while (i < ref.length && j < res.length) {
+    if (same(ref[i], res[j])) {
+      matched.add(i);
+      i++;
+      j++;
+    } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+      i++;
+    } else {
+      j++;
+    }
+  }
+  return ObjectiveScore(
+    points: matched.length,
+    maxPoints: ref.length,
+    correctUnits: matched,
+    missedUnits: [
+      for (var x = 0; x < ref.length; x++)
+        if (!matched.contains(x)) x,
+    ],
   );
 }
 

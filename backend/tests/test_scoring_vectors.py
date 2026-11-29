@@ -65,6 +65,12 @@ def test_wfd(c):
     assert (r.points, r.max_points) == (c["points"], c["max"])
 
 
+@pytest.mark.parametrize("c", cases("write_from_dictation_ordered"))
+def test_wfd_ordered(c):
+    r = ob.score_write_from_dictation_ordered(c["response"], c["reference"], c.get("variants"))
+    assert (r.points, r.max_points) == (c["points"], c["max"])
+
+
 @pytest.mark.parametrize("c", cases("answer_short_question"))
 def test_asq(c):
     r = ob.score_answer_short_question(c["transcript"], c["accepted"], c["distractors"])
@@ -98,3 +104,17 @@ def test_mcma_exhaustive_floor_zero():
         sel = {o for i, o in enumerate(opts) if mask >> i & 1}
         expected = max(len(sel & key) - len(sel - key), 0)
         assert ob.score_multiple_answers(sel, key).points == expected
+
+
+def test_no_penalty_types_never_drop_with_wrong_input():
+    keys = [["a"], ["b"]]
+    assert (
+        ob.score_choice_blanks(["a", "zzz"], keys).points
+        == ob.score_choice_blanks(["a", None], keys).points
+    )
+    assert (
+        ob.score_typed_blanks(["a", "zzz"], keys).points
+        == ob.score_typed_blanks(["a", None], keys).points
+    )
+    assert ob.score_write_from_dictation("the cat sat junk junk", "the cat sat").points == 3
+    assert ob.score_reorder(["A", "B", "X"], ["A", "B", "C"]).points == 1

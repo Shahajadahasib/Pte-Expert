@@ -1,5 +1,7 @@
 from conftest import EDITOR, MCSA, REVIEWER, RO, STUDENT, publish, token
 
+from app.scoring.objective import OBJECTIVE_RULES_VERSION
+
 
 def test_requires_auth(client):
     assert client.get("/v1/practice/items").status_code == 401
@@ -77,7 +79,7 @@ def test_practice_scoring_and_append_only_audit(client):
     )
     assert r.status_code == 201
     assert r.json()["points"] == 1
-    assert r.json()["rules_version"] == "objective-1.0.0"
+    assert r.json()["rules_version"] == OBJECTIVE_RULES_VERSION
 
 
 def test_practice_idempotent_retry(client):

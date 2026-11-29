@@ -1,59 +1,618 @@
 {
-  "_comment": "Shared conformance vectors for objective scoring. The Dart engine (pte_core) and the future Python server engine must both pass every case. Rule references: PTE Academic Score Guide (Test Taker), July 2025.",
-  "version": "objective-1.0.0",
+  "_comment": "Shared conformance vectors for objective scoring. The Dart engine (pte_core) and the future Python server engine must both pass every case. Rule references: PTE Academic Score Guide (Test Taker), July 2025. v1.1.0 adds order-sensitive WFD (decision D-08) and an empty-answer case for every type.",
+  "version": "objective-1.1.0",
   "single_answer": [
-    {"name": "correct", "selected": "B", "correct": "B", "points": 1, "max": 1},
-    {"name": "wrong", "selected": "A", "correct": "B", "points": 0, "max": 1},
-    {"name": "unanswered", "selected": null, "correct": "B", "points": 0, "max": 1}
+    {
+      "name": "correct",
+      "selected": "B",
+      "correct": "B",
+      "points": 1,
+      "max": 1
+    },
+    {
+      "name": "wrong",
+      "selected": "A",
+      "correct": "B",
+      "points": 0,
+      "max": 1
+    },
+    {
+      "name": "unanswered",
+      "selected": null,
+      "correct": "B",
+      "points": 0,
+      "max": 1
+    }
   ],
   "multiple_answers": [
-    {"name": "all correct", "selected": ["A", "C"], "correct": ["A", "C"], "points": 2, "max": 2},
-    {"name": "one right one wrong cancels", "selected": ["A", "B"], "correct": ["A", "C"], "points": 0, "max": 2},
-    {"name": "floor at zero", "selected": ["B", "D", "E"], "correct": ["A", "C"], "points": 0, "max": 2},
-    {"name": "two right one wrong", "selected": ["A", "C", "D"], "correct": ["A", "C", "E"], "points": 1, "max": 3},
-    {"name": "select everything", "selected": ["A", "B", "C", "D", "E"], "correct": ["A", "C"], "points": 0, "max": 2},
-    {"name": "none selected", "selected": [], "correct": ["A"], "points": 0, "max": 1},
-    {"name": "partial no penalty", "selected": ["A"], "correct": ["A", "C"], "points": 1, "max": 2}
+    {
+      "name": "all correct",
+      "selected": [
+        "A",
+        "C"
+      ],
+      "correct": [
+        "A",
+        "C"
+      ],
+      "points": 2,
+      "max": 2
+    },
+    {
+      "name": "one right one wrong cancels",
+      "selected": [
+        "A",
+        "B"
+      ],
+      "correct": [
+        "A",
+        "C"
+      ],
+      "points": 0,
+      "max": 2
+    },
+    {
+      "name": "floor at zero",
+      "selected": [
+        "B",
+        "D",
+        "E"
+      ],
+      "correct": [
+        "A",
+        "C"
+      ],
+      "points": 0,
+      "max": 2
+    },
+    {
+      "name": "two right one wrong",
+      "selected": [
+        "A",
+        "C",
+        "D"
+      ],
+      "correct": [
+        "A",
+        "C",
+        "E"
+      ],
+      "points": 1,
+      "max": 3
+    },
+    {
+      "name": "select everything",
+      "selected": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "correct": [
+        "A",
+        "C"
+      ],
+      "points": 0,
+      "max": 2
+    },
+    {
+      "name": "none selected",
+      "selected": [],
+      "correct": [
+        "A"
+      ],
+      "points": 0,
+      "max": 1
+    },
+    {
+      "name": "partial no penalty",
+      "selected": [
+        "A"
+      ],
+      "correct": [
+        "A",
+        "C"
+      ],
+      "points": 1,
+      "max": 2
+    }
   ],
   "choice_blanks": [
-    {"name": "all correct", "responses": ["sustain", "rapid", "despite"], "keys": [["sustain"], ["rapid"], ["despite"]], "points": 3, "max": 3},
-    {"name": "one wrong no deduction", "responses": ["sustain", "quick", "despite"], "keys": [["sustain"], ["rapid"], ["despite"]], "points": 2, "max": 3},
-    {"name": "empty blanks", "responses": [null, null], "keys": [["a"], ["b"]], "points": 0, "max": 2}
+    {
+      "name": "all correct",
+      "responses": [
+        "sustain",
+        "rapid",
+        "despite"
+      ],
+      "keys": [
+        [
+          "sustain"
+        ],
+        [
+          "rapid"
+        ],
+        [
+          "despite"
+        ]
+      ],
+      "points": 3,
+      "max": 3
+    },
+    {
+      "name": "one wrong no deduction",
+      "responses": [
+        "sustain",
+        "quick",
+        "despite"
+      ],
+      "keys": [
+        [
+          "sustain"
+        ],
+        [
+          "rapid"
+        ],
+        [
+          "despite"
+        ]
+      ],
+      "points": 2,
+      "max": 3
+    },
+    {
+      "name": "empty blanks",
+      "responses": [
+        null,
+        null
+      ],
+      "keys": [
+        [
+          "a"
+        ],
+        [
+          "b"
+        ]
+      ],
+      "points": 0,
+      "max": 2
+    }
   ],
   "typed_blanks": [
-    {"name": "case-insensitive", "responses": ["Infrastructure", " policy "], "keys": [["infrastructure"], ["policy"]], "points": 2, "max": 2},
-    {"name": "misspelling scores zero for blank", "responses": ["infrastucture", "policy"], "keys": [["infrastructure"], ["policy"]], "points": 1, "max": 2},
-    {"name": "listed variant accepted", "responses": ["color"], "keys": [["colour", "color"]], "points": 1, "max": 1},
-    {"name": "unlisted variant rejected", "responses": ["color"], "keys": [["colour"]], "points": 0, "max": 1}
+    {
+      "name": "case-insensitive",
+      "responses": [
+        "Infrastructure",
+        " policy "
+      ],
+      "keys": [
+        [
+          "infrastructure"
+        ],
+        [
+          "policy"
+        ]
+      ],
+      "points": 2,
+      "max": 2
+    },
+    {
+      "name": "misspelling scores zero for blank",
+      "responses": [
+        "infrastucture",
+        "policy"
+      ],
+      "keys": [
+        [
+          "infrastructure"
+        ],
+        [
+          "policy"
+        ]
+      ],
+      "points": 1,
+      "max": 2
+    },
+    {
+      "name": "listed variant accepted",
+      "responses": [
+        "color"
+      ],
+      "keys": [
+        [
+          "colour",
+          "color"
+        ]
+      ],
+      "points": 1,
+      "max": 1
+    },
+    {
+      "name": "unlisted variant rejected",
+      "responses": [
+        "color"
+      ],
+      "keys": [
+        [
+          "colour"
+        ]
+      ],
+      "points": 0,
+      "max": 1
+    },
+    {
+      "name": "empty answers",
+      "responses": [
+        null,
+        ""
+      ],
+      "keys": [
+        [
+          "policy"
+        ],
+        [
+          "infrastructure"
+        ]
+      ],
+      "points": 0,
+      "max": 2
+    }
   ],
   "reorder": [
-    {"name": "perfect", "response": ["A", "B", "C", "D"], "key": ["A", "B", "C", "D"], "points": 3, "max": 3},
-    {"name": "reversed", "response": ["D", "C", "B", "A"], "key": ["A", "B", "C", "D"], "points": 0, "max": 3},
-    {"name": "first misplaced keeps later pairs", "response": ["B", "C", "D", "A"], "key": ["A", "B", "C", "D"], "points": 2, "max": 3},
-    {"name": "two blocks swapped", "response": ["C", "D", "A", "B"], "key": ["A", "B", "C", "D"], "points": 2, "max": 3},
-    {"name": "five paragraphs one pair", "response": ["E", "A", "B", "D", "C"], "key": ["A", "B", "C", "D", "E"], "points": 1, "max": 4},
-    {"name": "partial placement", "response": ["A", "B"], "key": ["A", "B", "C"], "points": 1, "max": 2}
+    {
+      "name": "perfect",
+      "response": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "key": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "points": 3,
+      "max": 3
+    },
+    {
+      "name": "reversed",
+      "response": [
+        "D",
+        "C",
+        "B",
+        "A"
+      ],
+      "key": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "points": 0,
+      "max": 3
+    },
+    {
+      "name": "first misplaced keeps later pairs",
+      "response": [
+        "B",
+        "C",
+        "D",
+        "A"
+      ],
+      "key": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "points": 2,
+      "max": 3
+    },
+    {
+      "name": "two blocks swapped",
+      "response": [
+        "C",
+        "D",
+        "A",
+        "B"
+      ],
+      "key": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "points": 2,
+      "max": 3
+    },
+    {
+      "name": "five paragraphs one pair",
+      "response": [
+        "E",
+        "A",
+        "B",
+        "D",
+        "C"
+      ],
+      "key": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "points": 1,
+      "max": 4
+    },
+    {
+      "name": "partial placement",
+      "response": [
+        "A",
+        "B"
+      ],
+      "key": [
+        "A",
+        "B",
+        "C"
+      ],
+      "points": 1,
+      "max": 2
+    },
+    {
+      "name": "nothing placed",
+      "response": [],
+      "key": [
+        "A",
+        "B",
+        "C"
+      ],
+      "points": 0,
+      "max": 2
+    }
   ],
   "highlight_incorrect_words": [
-    {"name": "all found", "highlighted": [3, 9, 15], "errors": [3, 9, 15], "points": 3, "max": 3},
-    {"name": "one false positive", "highlighted": [3, 9, 12], "errors": [3, 9, 15], "points": 1, "max": 3},
-    {"name": "floor at zero", "highlighted": [1, 2, 3, 4, 5, 6], "errors": [3, 9], "points": 0, "max": 2},
-    {"name": "nothing highlighted", "highlighted": [], "errors": [3], "points": 0, "max": 1}
+    {
+      "name": "all found",
+      "highlighted": [
+        3,
+        9,
+        15
+      ],
+      "errors": [
+        3,
+        9,
+        15
+      ],
+      "points": 3,
+      "max": 3
+    },
+    {
+      "name": "one false positive",
+      "highlighted": [
+        3,
+        9,
+        12
+      ],
+      "errors": [
+        3,
+        9,
+        15
+      ],
+      "points": 1,
+      "max": 3
+    },
+    {
+      "name": "floor at zero",
+      "highlighted": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "errors": [
+        3,
+        9
+      ],
+      "points": 0,
+      "max": 2
+    },
+    {
+      "name": "nothing highlighted",
+      "highlighted": [],
+      "errors": [
+        3
+      ],
+      "points": 0,
+      "max": 1
+    }
   ],
   "write_from_dictation": [
-    {"name": "perfect", "response": "The library will close early on Friday.", "reference": "The library will close early on Friday.", "points": 7, "max": 7},
-    {"name": "case and punctuation ignored", "response": "the library will close early on friday", "reference": "The library will close early on Friday.", "points": 7, "max": 7},
-    {"name": "misspelling loses that word", "response": "The libary will close early on Friday", "reference": "The library will close early on Friday.", "points": 6, "max": 7},
-    {"name": "extra words no penalty", "response": "The new library will close very early on Friday", "reference": "The library will close early on Friday.", "points": 7, "max": 7},
-    {"name": "repeated reference word credited per occurrence", "response": "the results of the study", "reference": "The results of the study were the same.", "points": 5, "max": 8},
-    {"name": "variant only when listed", "response": "The color changed", "reference": "The colour changed", "variants": {"colour": ["color"]}, "points": 3, "max": 3},
-    {"name": "empty response", "response": "", "reference": "Students must submit assignments online.", "points": 0, "max": 5}
+    {
+      "name": "perfect",
+      "response": "The library will close early on Friday.",
+      "reference": "The library will close early on Friday.",
+      "points": 7,
+      "max": 7
+    },
+    {
+      "name": "case and punctuation ignored",
+      "response": "the library will close early on friday",
+      "reference": "The library will close early on Friday.",
+      "points": 7,
+      "max": 7
+    },
+    {
+      "name": "misspelling loses that word",
+      "response": "The libary will close early on Friday",
+      "reference": "The library will close early on Friday.",
+      "points": 6,
+      "max": 7
+    },
+    {
+      "name": "extra words no penalty",
+      "response": "The new library will close very early on Friday",
+      "reference": "The library will close early on Friday.",
+      "points": 7,
+      "max": 7
+    },
+    {
+      "name": "repeated reference word credited per occurrence",
+      "response": "the results of the study",
+      "reference": "The results of the study were the same.",
+      "points": 5,
+      "max": 8
+    },
+    {
+      "name": "variant only when listed",
+      "response": "The color changed",
+      "reference": "The colour changed",
+      "variants": {
+        "colour": [
+          "color"
+        ]
+      },
+      "points": 3,
+      "max": 3
+    },
+    {
+      "name": "empty response",
+      "response": "",
+      "reference": "Students must submit assignments online.",
+      "points": 0,
+      "max": 5
+    },
+    {
+      "name": "two words swapped still all correct (order ignored)",
+      "response": "The library close will early on Friday",
+      "reference": "The library will close early on Friday.",
+      "points": 7,
+      "max": 7
+    }
   ],
   "answer_short_question": [
-    {"name": "plain", "transcript": "a thermometer", "accepted": ["thermometer"], "distractors": [], "points": 1},
-    {"name": "with filler", "transcript": "um it's a thermometer", "accepted": ["thermometer"], "distractors": [], "points": 1},
-    {"name": "hedging", "transcript": "barometer or thermometer", "accepted": ["thermometer"], "distractors": ["barometer"], "points": 0},
-    {"name": "wrong", "transcript": "a ruler", "accepted": ["thermometer"], "distractors": [], "points": 0},
-    {"name": "multi word answer", "transcript": "the north pole", "accepted": ["north pole"], "distractors": [], "points": 1}
+    {
+      "name": "plain",
+      "transcript": "a thermometer",
+      "accepted": [
+        "thermometer"
+      ],
+      "distractors": [],
+      "points": 1
+    },
+    {
+      "name": "with filler",
+      "transcript": "um it's a thermometer",
+      "accepted": [
+        "thermometer"
+      ],
+      "distractors": [],
+      "points": 1
+    },
+    {
+      "name": "hedging",
+      "transcript": "barometer or thermometer",
+      "accepted": [
+        "thermometer"
+      ],
+      "distractors": [
+        "barometer"
+      ],
+      "points": 0
+    },
+    {
+      "name": "wrong",
+      "transcript": "a ruler",
+      "accepted": [
+        "thermometer"
+      ],
+      "distractors": [],
+      "points": 0
+    },
+    {
+      "name": "multi word answer",
+      "transcript": "the north pole",
+      "accepted": [
+        "north pole"
+      ],
+      "distractors": [],
+      "points": 1
+    },
+    {
+      "name": "silence",
+      "transcript": "",
+      "accepted": [
+        "thermometer"
+      ],
+      "distractors": [],
+      "points": 0
+    }
+  ],
+  "write_from_dictation_ordered": [
+    {
+      "name": "perfect",
+      "response": "The library will close early on Friday.",
+      "reference": "The library will close early on Friday.",
+      "points": 7,
+      "max": 7
+    },
+    {
+      "name": "two words swapped loses one",
+      "response": "The library close will early on Friday",
+      "reference": "The library will close early on Friday.",
+      "points": 6,
+      "max": 7
+    },
+    {
+      "name": "fully reversed",
+      "response": "Friday on early close will library the",
+      "reference": "The library will close early on Friday",
+      "points": 1,
+      "max": 7
+    },
+    {
+      "name": "extra words no penalty",
+      "response": "The new library will close very early on Friday",
+      "reference": "The library will close early on Friday.",
+      "points": 7,
+      "max": 7
+    },
+    {
+      "name": "misspelling loses that word",
+      "response": "The libary will close early on Friday",
+      "reference": "The library will close early on Friday.",
+      "points": 6,
+      "max": 7
+    },
+    {
+      "name": "repeated words",
+      "response": "the results of the study",
+      "reference": "The results of the study were the same.",
+      "points": 5,
+      "max": 8
+    },
+    {
+      "name": "variant only when listed",
+      "response": "The color changed",
+      "reference": "The colour changed",
+      "variants": {
+        "colour": [
+          "color"
+        ]
+      },
+      "points": 3,
+      "max": 3
+    },
+    {
+      "name": "empty response",
+      "response": "",
+      "reference": "Students must submit assignments online.",
+      "points": 0,
+      "max": 5
+    }
   ]
 }

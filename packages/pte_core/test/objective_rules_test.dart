@@ -94,4 +94,49 @@ void main() {
       expect(r.points, 3);
     });
   });
+
+  group('negative marking only where Pearson specifies it', () {
+    test('adding wrong answers never lowers no-penalty item types', () {
+      // FIB (choice and typed), Re-order, WFD: no deduction for wrong input.
+      final keys = [
+        {'a'},
+        {'b'},
+      ];
+      expect(
+        scoreChoiceBlanks(responses: ['a', 'zzz'], keys: keys).points,
+        scoreChoiceBlanks(responses: ['a', null], keys: keys).points,
+      );
+      expect(
+        scoreTypedBlanks(responses: ['a', 'zzz'], keys: keys).points,
+        scoreTypedBlanks(responses: ['a', null], keys: keys).points,
+      );
+      expect(
+        scoreWriteFromDictation(
+          response: 'the cat sat junk junk junk',
+          reference: 'the cat sat',
+        ).points,
+        3,
+      );
+      expect(
+        scoreReorder(response: ['A', 'B', 'X'], key: ['A', 'B', 'C']).points,
+        1,
+      );
+    });
+    test('MCMA and HIW subtract, floored at zero', () {
+      expect(
+        scoreMultipleAnswers(selected: {'A', 'X'}, correct: {'A'}).points,
+        0,
+      );
+      expect(
+        scoreHighlightIncorrectWords(highlighted: {1, 5}, errorIndices: {1})
+            .points,
+        0,
+      );
+    });
+  });
+
+  test('WFD assumption is stated', () {
+    expect(wfdAssumptionNote, contains('does not publish'));
+    expect(wfdAssumptionNote, contains('Neither is'));
+  });
 }

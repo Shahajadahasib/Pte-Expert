@@ -62,6 +62,7 @@ class ReportRow {
     this.item,
     this.localScore,
     this.needsAiScoring = false,
+    this.audioInterrupted = false,
   });
   final int seq;
   final TaskType type;
@@ -79,7 +80,20 @@ class ReportRow {
   /// Answered, but the task needs AI scoring that is not connected yet.
   /// Must never be displayed as a score of 0.
   final bool needsAiScoring;
+
+  /// The prompt audio was interrupted (call, other app, headphones removed,
+  /// backgrounding, playback error). The result may not reflect the
+  /// candidate's ability (D-07).
+  final bool audioInterrupted;
 }
+
+/// Response key for the exam audio-interruption flag. Metadata, not an
+/// answer: a response with only this key counts as unanswered.
+const String audioInterruptedKey = 'audio_interrupted';
+
+/// True when [r] contains an actual answer (not only metadata).
+bool hasAnswer(Map<String, Object?>? r) =>
+    r != null && r.keys.any((k) => k != audioInterruptedKey);
 
 class ExamReport {
   const ExamReport(this.rows, this.notice);
@@ -220,7 +234,8 @@ class LocalExamGateway implements ExamGateway {
     for (final slot in s.slots) {
       final item = await content.byId(slot.itemId);
       final resp = s.responses[slot.seq];
-      final sc = item == null || resp == null ? null : scoreLocally(item, resp);
+      final answered = hasAnswer(resp);
+      final sc = item == null || !answered ? null : scoreLocally(item, resp!);
       final maxPts = item == null
           ? null
           : sc?.objective?.maxPoints ?? sc?.form?.maxBand ?? _emptyMax(item);
@@ -228,12 +243,13 @@ class LocalExamGateway implements ExamGateway {
         ReportRow(
           seq: slot.seq,
           type: slot.type,
-          answered: resp != null,
+          answered: answered,
           points: sc?.objective?.points ?? sc?.form?.band ?? 0,
           maxPoints: maxPts,
           incomplete: sc?.form != null,
           item: item,
           localScore: sc,
+          audioInterrupted: resp?[audioInterruptedKey] == true,
         ),
       );
     }
@@ -260,13 +276,21 @@ class LocalExamGateway implements ExamGateway {
 /// practice values** ([miniMockSectionNote]): Pearson publishes only
 /// approximate section ranges.
 ExamSession buildMiniMock(List<Item> items, String attemptId) {
+  // Official order, then id: List.sort is not stable, so the id makes the
+  // choice of items deterministic.
   final ordered = [...items]
-    ..sort((a, b) => a.type.index.compareTo(b.type.index));
+    ..sort((a, b) {
+      final t = a.type.index.compareTo(b.type.index);
+      return t != 0 ? t : a.id.compareTo(b.id);
+    });
+  // Listening: one item per type (the rest stay for practice).
+  final listeningSeen = <TaskType>{};
   final usable = ordered
       .where(
         (i) =>
             i.type == TaskType.summarizeWrittenText ||
-            i.spec.section == Section.reading,
+            i.spec.section == Section.reading ||
+            (i.spec.section == Section.listening && listeningSeen.add(i.type)),
       )
       .toList();
   return ExamSession(
@@ -278,6 +302,7 @@ ExamSession buildMiniMock(List<Item> items, String attemptId) {
     sectionDurations: const {
       Section.speakingWriting: Duration(minutes: 10),
       Section.reading: Duration(minutes: 12),
+      Section.listening: Duration(minutes: 25),
     },
   );
 }
@@ -285,6 +310,7 @@ ExamSession buildMiniMock(List<Item> items, String attemptId) {
 /// Shown wherever mini-mock timing appears (TD-03).
 const String miniMockSectionNote =
     'Section time limits in this mini mock are custom practice values '
-    '(Pearson publishes only approximate section ranges). Question timers '
+    '(Pearson publishes only approximate section ranges): Listening 25 min '
+    'for 8 questions. Question timers '
     'follow Pearson: Summarize Written Text 10 min, Write Essay 20 min, '
     'Summarize Spoken Text 10 min.';

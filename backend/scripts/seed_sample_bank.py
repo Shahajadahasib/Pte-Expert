@@ -20,7 +20,9 @@ import jwt
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app.spec import TASK_SECTION  # noqa: E402
 
-BANK = Path(__file__).resolve().parents[2] / "apps/pte_app/assets/content/sample_bank.json"
+CONTENT = Path(__file__).resolve().parents[2] / "apps/pte_app/assets/content"
+BANKS = [CONTENT / "sample_bank.json", CONTENT / "listening_bank.json"]
+FORM_NAME = "Mini mock: SWT + Reading + Listening"
 
 
 def headers(sub: str, role: str) -> dict:
@@ -41,10 +43,10 @@ def headers(sub: str, role: str) -> dict:
 
 def main(base: str) -> int:
     ed, rv = headers("seed-editor", "content_editor"), headers("seed-reviewer", "content_reviewer")
-    bank = json.loads(BANK.read_text())
+    all_items = [it for b in BANKS for it in json.loads(b.read_text())["items"]]
     ok = 0
     with httpx.Client(base_url=base, timeout=10) as c:
-        for it in bank["items"]:
+        for it in all_items:
             body = {
                 "public_code": it["id"],
                 "task_type": it["type"],
@@ -72,25 +74,37 @@ def main(base: str) -> int:
             print(f"published {it['id']}")
         print(f"{ok} items published")
 
-        # A mini mock (SWT + Reading) for Examination Mode, in official order.
+        # A mini mock for Examination Mode, in official order: SWT, Reading,
+        # and one item of each listening type. Section limits are custom.
         st = headers("seed-student", "student")
         items = c.get("/v1/practice/items", headers=st).json()
         order = list(TASK_SECTION)
-        chosen = sorted(
-            (
-                i
-                for i in items
-                if TASK_SECTION[i["task_type"]] in ("reading",)
-                or i["task_type"] == "summarizeWrittenText"
+        seen: set[str] = set()
+        chosen = []
+        for i in sorted(
+            items,
+            key=lambda i: (
+                order.index(i["task_type"]),
+                i["public_code"] if "public_code" in i else i["id"],
             ),
-            key=lambda i: order.index(i["task_type"]),
-        )
-        if not c.get("/v1/exam-attempts/forms", headers=st).json():
+        ):
+            t = i["task_type"]
+            if TASK_SECTION[t] == "reading" or t == "summarizeWrittenText":
+                chosen.append(i)
+            elif TASK_SECTION[t] == "listening" and t not in seen:
+                seen.add(t)
+                chosen.append(i)
+        names = [f["name"] for f in c.get("/v1/exam-attempts/forms", headers=st).json()]
+        if FORM_NAME not in names:
             c.post(
                 "/v1/admin/test-forms",
                 json={
-                    "name": "Mini mock: SWT + Reading",
-                    "section_seconds": {"speakingWriting": 600, "reading": 720},
+                    "name": FORM_NAME,
+                    "section_seconds": {
+                        "speakingWriting": 600,
+                        "reading": 720,
+                        "listening": 1500,
+                    },
                     "item_ids": [i["id"] for i in chosen],
                 },
                 headers=rv,

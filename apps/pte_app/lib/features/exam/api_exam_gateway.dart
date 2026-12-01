@@ -103,7 +103,8 @@ class ApiExamGateway implements ExamGateway {
     if (forms.isEmpty) throw ExamRejected('No mock test is available yet.');
     final j = await _call(
       'POST',
-      '/v1/exam-attempts?test_form_id=${forms.first['id']}',
+      // Newest form (forms are listed oldest first).
+      '/v1/exam-attempts?test_form_id=${forms.last['id']}',
     );
     return _view(j as Map<String, dynamic>);
   }
@@ -152,6 +153,7 @@ class ApiExamGateway implements ExamGateway {
           maxPoints: r['max_points'] as int?,
           incomplete: r['incomplete'] as bool,
           needsAiScoring: r['scoring_status'] == 'needs_ai_scoring',
+          audioInterrupted: r['audio_interrupted'] == true,
           item: Item(
             id: '$attemptId-${r['seq']}',
             type: TaskType.values.byName(r['task_type'] as String),

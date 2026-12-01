@@ -34,7 +34,9 @@ void main() {
       clock: () => clock.now,
       examGateway: gw,
     );
-    await tester.pumpWidget(wrap(ExamScreen(services: svc, initial: gw.view())));
+    await tester.pumpWidget(
+      wrap(ExamScreen(services: svc, initial: gw.view())),
+    );
     await tester.pumpAndSettle();
   }
 
@@ -61,7 +63,9 @@ void main() {
       binding.handleAppLifecycleStateChanged(s);
     }
     await tester.pump();
-    expect(svc.examStore.loadDraft(0), {'text': 'Written before backgrounding.'});
+    expect(svc.examStore.loadDraft(0), {
+      'text': 'Written before backgrounding.',
+    });
     clock.advance(const Duration(minutes: 11)); // longer than the item timer
     final refreshesBefore = gw.refreshCalls;
     for (final s in [
@@ -112,10 +116,7 @@ void main() {
       v.remainingAt(t0.subtract(const Duration(hours: 1))),
       const Duration(minutes: 5),
     );
-    expect(
-      v.remainingAt(t0.add(const Duration(minutes: 6))),
-      Duration.zero,
-    );
+    expect(v.remainingAt(t0.add(const Duration(minutes: 6))), Duration.zero);
   });
 
   testWidgets('network interruption: the draft survives; once online the same '
@@ -148,8 +149,10 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('next')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('confirm-next')));
-    await tester.tap(find.byKey(const ValueKey('confirm-next')),
-        warnIfMissed: false);
+    await tester.tap(
+      find.byKey(const ValueKey('confirm-next')),
+      warnIfMissed: false,
+    );
     await tester.pumpAndSettle();
     expect(gw.submitCalls, 1);
   });

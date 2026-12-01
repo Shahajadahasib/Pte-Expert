@@ -216,6 +216,14 @@ class _ExamScreenState extends State<ExamScreen> with WidgetsBindingObserver {
     if (mounted && _view.currentSeq == seq) await _refresh();
   }
 
+  /// D-07: the interruption is recorded with the answer (and so reaches the
+  /// report) even if the candidate answers nothing; no replay is offered.
+  void _onAudioInterrupted() {
+    if (_response[audioInterruptedKey] == true) return;
+    setState(() => _response = {..._response, audioInterruptedKey: true});
+    _saveDraft();
+  }
+
   void _finish() {
     if (_finishing) return;
     _finishing = true;
@@ -285,8 +293,18 @@ class _ExamScreenState extends State<ExamScreen> with WidgetsBindingObserver {
                     item: item,
                     readOnly: _locked,
                     response: _response,
+                    audio: _svc.audio,
+                    examAudio: true,
+                    onAudioInterrupted: _onAudioInterrupted,
                     onChanged: (r) {
-                      setState(() => _response = r);
+                      // Keep the interruption flag when the answer changes.
+                      final flagged = _response[audioInterruptedKey] == true;
+                      setState(
+                        () => _response = {
+                          ...r,
+                          if (flagged) audioInterruptedKey: true,
+                        },
+                      );
                       _saveDraft();
                     },
                   ),

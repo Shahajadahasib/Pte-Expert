@@ -10,6 +10,7 @@ import '../features/exam/api_exam_gateway.dart';
 import '../features/exam/exam_gateway.dart';
 import '../features/exam/exam_store.dart';
 import '../features/home/home_screen.dart';
+import '../features/teacher/practice_history.dart';
 import 'settings.dart';
 
 /// Dependencies, passed down explicitly. That keeps tests simple and avoids
@@ -22,8 +23,10 @@ class AppServices {
     DateTime Function()? clock,
     ExamGateway? examGateway,
     AudioService? audio,
+    PracticeHistory? history,
   }) : clock = clock ?? DateTime.now,
-       audio = audio ?? AudioService.unavailable() {
+       audio = audio ?? AudioService.unavailable(),
+       history = history ?? PracticeHistory.memory() {
     this.examGateway =
         examGateway ??
         LocalExamGateway(content: content, store: examStore, clock: this.clock);
@@ -38,6 +41,9 @@ class AppServices {
 
   /// Prompt audio (listening tasks). Tests inject a fake backend.
   final AudioService audio;
+
+  /// Practice attempts and mistakes (on this device).
+  final PracticeHistory history;
 
   /// Where exams run: on the device, or on the server (authoritative).
   late final ExamGateway examGateway;
@@ -62,6 +68,7 @@ class AppServices {
           : ApiContentRepository(baseUrl: api, token: token),
       examStore: ExamStore(prefs),
       audio: audio,
+      history: PracticeHistory(prefs),
       examGateway: api == null
           ? null
           : ApiExamGateway(

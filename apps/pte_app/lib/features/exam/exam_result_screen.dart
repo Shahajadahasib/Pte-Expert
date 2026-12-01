@@ -57,14 +57,19 @@ class ExamResultScreen extends StatelessWidget {
                     'Q${r.seq + 1}. ${taskSpecs[r.type]!.displayName}',
                   ),
                   subtitle: Text(
-                    !r.answered
-                        ? 'Not answered'
-                        : r.needsAiScoring
-                        ? 'Answered (needs AI scoring, not connected yet)'
-                        : r.incomplete
-                        ? 'Form ${r.points} / ${r.maxPoints} '
-                              '(content scoring not available yet)'
-                        : '${r.points} / ${r.maxPoints}',
+                    (r.audioInterrupted
+                            ? 'Audio was interrupted; this result may not '
+                                  'reflect your ability. '
+                            : '') +
+                        (!r.answered
+                            ? 'Not answered'
+                            : r.needsAiScoring
+                            ? 'Answered (needs AI scoring, not connected yet)'
+                            : r.incomplete
+                            ? 'Form ${r.points} / ${r.maxPoints} '
+                                  '(content scoring not available yet)'
+                            : '${r.points} / ${r.maxPoints}'),
+                    key: ValueKey('row-subtitle-${r.seq}'),
                   ),
                   children: [
                     if (r.item != null && r.localScore != null)

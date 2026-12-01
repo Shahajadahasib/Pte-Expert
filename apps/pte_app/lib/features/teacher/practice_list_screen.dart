@@ -96,6 +96,7 @@ class PracticeListScreen extends StatelessWidget {
                 ),
                 for (final t in g.value)
                   _TypeTile(
+                    services: services,
                     type: t,
                     items: items.where((i) => i.type == t).toList(),
                   ),
@@ -109,7 +110,12 @@ class PracticeListScreen extends StatelessWidget {
 }
 
 class _TypeTile extends StatelessWidget {
-  const _TypeTile({required this.type, required this.items});
+  const _TypeTile({
+    required this.services,
+    required this.type,
+    required this.items,
+  });
+  final AppServices services;
   final TaskType type;
   final List<Item> items;
 
@@ -145,34 +151,151 @@ class _TypeTile extends StatelessWidget {
           : () => Navigator.of(context).push(
               MaterialPageRoute(
                 builder: (_) => items.length == 1
-                    ? PracticeScreen(item: items.single)
-                    : _TypeItemsScreen(type: type, items: items),
+                    ? PracticeScreen(item: items.single, services: services)
+                    : _TypeItemsScreen(
+                        type: type,
+                        items: items,
+                        services: services,
+                      ),
               ),
             ),
     );
   }
 }
 
-class _TypeItemsScreen extends StatelessWidget {
-  const _TypeItemsScreen({required this.type, required this.items});
+/// Difficulty bands from the author's estimate (not calibrated).
+enum DifficultyBand { easier, medium, harder }
+
+DifficultyBand? difficultyBand(double? d) => d == null
+    ? null
+    : d < 0.5
+    ? DifficultyBand.easier
+    : d <= 0.55
+    ? DifficultyBand.medium
+    : DifficultyBand.harder;
+
+class _TypeItemsScreen extends StatefulWidget {
+  const _TypeItemsScreen({
+    required this.type,
+    required this.items,
+    required this.services,
+  });
   final TaskType type;
   final List<Item> items;
+  final AppServices services;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(taskSpecs[type]!.displayName)),
-    body: ListView.separated(
-      itemCount: items.length,
-      separatorBuilder: (_, _) => const Divider(height: 1),
-      itemBuilder: (context, i) => ListTile(
-        key: ValueKey('practice-${items[i].id}'),
-        title: Text('Question ${i + 1}'),
-        subtitle: Text('Topic: ${items[i].topic}'),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => PracticeScreen(item: items[i])),
-        ),
+  State<_TypeItemsScreen> createState() => _TypeItemsScreenState();
+}
+
+class _TypeItemsScreenState extends State<_TypeItemsScreen> {
+  String? _topic;
+  DifficultyBand? _band;
+  bool _retryOnly = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final history = widget.services.history;
+    final retry = history.needsRetry();
+    final topics = {for (final i in widget.items) i.topic}.toList()..sort();
+    final shown = [
+      for (final i in widget.items)
+        if ((_topic == null || i.topic == _topic) &&
+            (_band == null || difficultyBand(i.difficulty) == _band) &&
+            (!_retryOnly || retry.contains(i.id)))
+          i,
+    ];
+    return Scaffold(
+      appBar: AppBar(title: Text(taskSpecs[widget.type]!.displayName)),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                DropdownButton<String?>(
+                  key: const ValueKey('filter-topic'),
+                  value: _topic,
+                  hint: const Text('All topics'),
+                  items: [
+                    const DropdownMenuItem(
+                      value: null,
+                      child: Text('All topics'),
+                    ),
+                    for (final t in topics)
+                      DropdownMenuItem(value: t, child: Text(t)),
+                  ],
+                  onChanged: (v) => setState(() => _topic = v),
+                ),
+                DropdownButton<DifficultyBand?>(
+                  key: const ValueKey('filter-difficulty'),
+                  value: _band,
+                  hint: const Text('Any difficulty'),
+                  items: [
+                    const DropdownMenuItem(
+                      value: null,
+                      child: Text('Any difficulty'),
+                    ),
+                    for (final b in DifficultyBand.values)
+                      DropdownMenuItem(value: b, child: Text(b.name)),
+                  ],
+                  onChanged: (v) => setState(() => _band = v),
+                ),
+                FilterChip(
+                  key: const ValueKey('filter-retry'),
+                  label: Text(
+                    'Retry incorrect (${retry.intersection({for (final i in widget.items) i.id}).length})',
+                  ),
+                  selected: _retryOnly,
+                  onSelected: (v) => setState(() => _retryOnly = v),
+                ),
+              ],
+            ),
+          ),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16),
+            child: Text(
+              'Difficulty is the author\'s estimate, not a measured level.',
+              style: TextStyle(fontSize: 12),
+            ),
+          ),
+          Expanded(
+            child: shown.isEmpty
+                ? const Center(child: Text('No questions match these filters.'))
+                : ListView.separated(
+                    itemCount: shown.length,
+                    separatorBuilder: (_, _) => const Divider(height: 1),
+                    itemBuilder: (context, i) {
+                      final it = shown[i];
+                      final last = history.last(it.id);
+                      return ListTile(
+                        key: ValueKey('practice-${it.id}'),
+                        title: Text('Question ${widget.items.indexOf(it) + 1}'),
+                        subtitle: Text(
+                          'Topic: ${it.topic}'
+                          '${last == null ? '' : ' · last result ${last.points}/${last.maxPoints}'}',
+                        ),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () async {
+                          await Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => PracticeScreen(
+                                item: it,
+                                services: widget.services,
+                              ),
+                            ),
+                          );
+                          if (mounted) setState(() {});
+                        },
+                      );
+                    },
+                  ),
+          ),
+        ],
       ),
-    ),
-  );
+    );
+  }
 }

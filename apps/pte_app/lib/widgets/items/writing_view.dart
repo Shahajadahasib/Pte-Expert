@@ -38,17 +38,20 @@ class _WritingViewState extends State<WritingView> {
   @override
   Widget build(BuildContext context) {
     final isEssay = widget.item.type == TaskType.writeEssay;
+    final isSst = widget.item.type == TaskType.summarizeSpokenText;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SelectableText(
-          isEssay ? widget.item.prompt : widget.item.passage,
+          isEssay || isSst ? widget.item.prompt : widget.item.passage,
           style: Theme.of(context).textTheme.bodyLarge,
         ),
         const SizedBox(height: 12),
         Text(
           isEssay
               ? 'Write an essay of 200-300 words.'
+              : isSst
+              ? 'Write a summary of 50-70 words.'
               : 'Summarise the passage in one sentence of 5-75 words.',
           style: Theme.of(context).textTheme.titleSmall,
         ),
@@ -57,7 +60,7 @@ class _WritingViewState extends State<WritingView> {
           key: const ValueKey('writing-field'),
           controller: _c,
           readOnly: widget.onChanged == null,
-          minLines: isEssay ? 12 : 4,
+          minLines: isEssay ? 12 : (isSst ? 6 : 4),
           maxLines: null,
           autocorrect: false, // the real test has no spell-checker
           enableSuggestions: false,

@@ -3,6 +3,7 @@ import 'package:pte_core/pte_core.dart';
 
 import '../../content/item.dart';
 import '../../scoring/item_scorer.dart';
+import 'listening_feedback.dart';
 
 /// Explanation of a [FormIssue], structured as the brief requires:
 /// what is wrong / why / how to fix / how to avoid it.
@@ -104,11 +105,14 @@ class FeedbackPanel extends StatelessWidget {
           children: [
             if (obj != null) ...[
               Text(
-                'Score: ${obj.points} / ${obj.maxPoints}',
+                item.type == TaskType.writeFromDictation
+                    ? 'Score (any order): ${obj.points} / ${obj.maxPoints}'
+                    : 'Score: ${obj.points} / ${obj.maxPoints}',
                 key: const ValueKey('score-text'),
                 style: t.titleLarge,
               ),
-              if (item.type == TaskType.readingMultipleChoiceMultiple &&
+              if ((item.type == TaskType.readingMultipleChoiceMultiple ||
+                      item.type == TaskType.listeningMultipleChoiceMultiple) &&
                   obj.incorrectUnits.isNotEmpty)
                 Text(
                   'Each wrong option cancelled one correct option '
@@ -160,6 +164,8 @@ class FeedbackPanel extends StatelessWidget {
                 Text(expl['summary'] as String),
               ],
             ],
+            if (item.spec.section == Section.listening)
+              ListeningFeedback(item: item, score: score, response: response),
             if (expl['strategy'] != null) ...[
               const SizedBox(height: 12),
               Text('Strategy', style: t.titleSmall),

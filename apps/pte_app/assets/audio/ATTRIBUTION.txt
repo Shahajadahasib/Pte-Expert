@@ -1,0 +1,9 @@
+All audio in this folder is SYNTHETIC (text-to-speech), not human recordings.
+
+Generated with Piper TTS (MIT licence, https://github.com/rhasspy/piper),
+voice "en-us-libritts-high", trained on the LibriTTS corpus
+(CC BY 4.0, http://www.openslr.org/60/ ; Zen et al., 2019).
+
+Scripts are original texts written for this project
+(tool/content/listening_items_*.py). Not Pearson material.
+Rebuild: tool/content/build_listening_bank.py

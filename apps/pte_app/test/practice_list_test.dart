@@ -41,7 +41,7 @@ void main() {
     tester.view.physicalSize = const Size(1200, 6000);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
-    final s = await testServices();
+    final s = await testServices(listening: true);
     await tester.pumpWidget(wrap(PracticeListScreen(services: s)));
     await tester.pumpAndSettle();
     for (final g in ['Speaking', 'Writing', 'Reading', 'Listening']) {
@@ -59,8 +59,15 @@ void main() {
       find.byKey(const ValueKey('type-readingMultipleChoiceSingle')),
     );
     expect(mcs.enabled, isTrue);
-    // 15 types have no screen yet and must say so.
-    expect(find.text('Coming soon'), findsNWidgets(16)); // 15 scored + PI
+    // Since FT2 the 8 listening types have screens; the 7 scored speaking
+    // types (and PI) still have none and must say so.
+    expect(find.text('Coming soon'), findsNWidgets(8)); // 7 scored + PI
+    for (final t in practiceGroups['Listening']!) {
+      final tile = tester.widget<ListTile>(
+        find.byKey(ValueKey('type-${t.name}')),
+      );
+      expect(tile.enabled, isTrue, reason: t.name);
+    }
   });
 
   testWidgets('writing feedback is labelled Form check only, with traits', (

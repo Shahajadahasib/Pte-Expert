@@ -26,6 +26,15 @@ from ..spec import ITEM_SECONDS, SECTION_ORDER, TASK_ORDER, TASK_SECTION
 from .exam_engine import EngineState, ExamRuleViolation
 from .schemas import AttemptOut, ExamItemOut, ExamResponseIn, TestFormCreate
 
+# Response metadata key set by the client when prompt audio was interrupted.
+AUDIO_INTERRUPTED = "audio_interrupted"
+
+
+def has_answer(resp: dict) -> bool:
+    """True if the response holds an answer, not only metadata."""
+    return any(k != AUDIO_INTERRUPTED for k in resp)
+
+
 forms = APIRouter(prefix="/v1/admin/test-forms", tags=["admin: test forms"])
 attempts = APIRouter(prefix="/v1/exam-attempts", tags=["exam"])
 reviewer = require_roles("content_reviewer")
@@ -365,9 +374,10 @@ def report(
             if resp
             else None
         )
+        answered = resp is not None and has_answer(resp.response)
         status = (
             "unanswered"
-            if resp is None
+            if not answered
             else "needs_ai_scoring"
             if sc is None
             else "invalid"
@@ -376,13 +386,17 @@ def report(
             if sc.details.get("incomplete")
             else "scored"
         )
-        if resp is None and max_points(item.task_type, iv.answer_key) is None:
+        if not answered and max_points(item.task_type, iv.answer_key) is None:
             status = "unanswered"
         rows.append(
             {
                 "seq": slot.seq,
                 "task_type": item.task_type,
-                "answered": resp is not None,
+                "answered": answered,
+                # D-07: prompt audio was interrupted; flagged, never replayed.
+                "audio_interrupted": bool(
+                    resp is not None and resp.response.get(AUDIO_INTERRUPTED) is True
+                ),
                 # unanswered | scored | invalid | form_only | needs_ai_scoring
                 "scoring_status": status,
                 "points": sc.points if sc else 0,
@@ -419,6 +433,8 @@ def _finalize(db: Session, a: ExamAttempt) -> None:
         return
     responses = db.scalars(select(ItemResponse).where(ItemResponse.attempt_id == a.id))
     for r in responses:
+        if not has_answer(r.response):
+            continue  # only metadata (e.g. the audio flag): unanswered
         iv = db.get(ItemVersion, r.item_version_id)
         item = db.get(Item, iv.item_id)
         try:

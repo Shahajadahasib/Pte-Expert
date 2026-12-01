@@ -12,15 +12,17 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// Loads the real sample bank synchronously (avoids async asset IO inside
 /// the fake-async test zone).
-List<Item> loadSampleItems() {
-  final raw =
-      jsonDecode(File('assets/content/sample_bank.json').readAsStringSync())
-          as Map<String, dynamic>;
+List<Item> loadSampleItems({String file = 'assets/content/sample_bank.json'}) {
+  final raw = jsonDecode(File(file).readAsStringSync()) as Map<String, dynamic>;
   return [
     for (final j in raw['items'] as List)
       Item.fromJson((j as Map).cast<String, Object?>()),
   ];
 }
+
+/// The original listening bank (FT2-E).
+List<Item> loadListeningItems() =>
+    loadSampleItems(file: 'assets/content/listening_bank.json');
 
 class MemoryContentRepository implements ContentRepository {
   MemoryContentRepository(this.items);
@@ -46,13 +48,17 @@ class FakeClock {
 Future<AppServices> testServices({
   FakeClock? clock,
   Map<String, Object> prefs = const {},
+  bool listening = false,
 }) async {
   SharedPreferences.setMockInitialValues(prefs);
   final p = await SharedPreferences.getInstance();
   final c = clock ?? FakeClock(DateTime.utc(2026, 1, 1, 9));
   return AppServices(
     settings: AppSettings(p),
-    content: MemoryContentRepository(loadSampleItems()),
+    content: MemoryContentRepository([
+      ...loadSampleItems(),
+      if (listening) ...loadListeningItems(),
+    ]),
     examStore: ExamStore(p),
     clock: () => c.now,
   );
@@ -67,3 +73,5 @@ void useTallScreen(WidgetTester tester) {
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
 }
+
+bool fileExists(String path) => File(path).existsSync();

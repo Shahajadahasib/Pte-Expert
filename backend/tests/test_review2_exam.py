@@ -124,7 +124,11 @@ def test_client_supplied_times_are_ignored(client, clock, form_id):
     a = start(client, form_id)
     clock.advance(seconds=700)
     r = answer(
-        client, a["id"], 0, {"text": "x"}, "k0",
+        client,
+        a["id"],
+        0,
+        {"text": "x"},
+        "k0",
         extra={"client_time": "2026-01-01T09:00:01Z", "submitted_at": "2000-01-01T00:00:00Z"},
     )
     assert r.status_code == 409
@@ -217,9 +221,9 @@ def test_expiry_and_finish_treat_unanswered_items_identically(client, clock, for
             clock.advance(hours=3)
             client.post(f"/v1/exam-attempts/{a['id']}/finalize", headers=headers)
         rep = client.get(f"/v1/exam-attempts/{a['id']}/report", headers=headers).json()
-        return [
-            (r["scoring_status"], r["points"], r["max_points"]) for r in rep["items"]
-        ], rep["objective_totals"]
+        return [(r["scoring_status"], r["points"], r["max_points"]) for r in rep["items"]], rep[
+            "objective_totals"
+        ]
 
     assert run(STUDENT, "finish") == run(OTHER_STUDENT, "expiry")
 

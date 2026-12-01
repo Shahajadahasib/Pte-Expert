@@ -39,7 +39,8 @@ class FakeBackend implements AudioBackend {
   }
 
   @override
-  Future<void> seek(Duration position) async => calls.add('seek:${position.inSeconds}');
+  Future<void> seek(Duration position) async =>
+      calls.add('seek:${position.inSeconds}');
   @override
   Future<void> setSpeed(double speed) async => calls.add('speed:$speed');
   @override
@@ -77,7 +78,9 @@ class FakeResolver implements AudioResolver {
     resolves++;
     if (gate != null) await gate!.future;
     if (error != null) throw error!;
-    return s.isAsset ? ResolvedAudio.asset(s.assetPath) : ResolvedAudio.file('/c/x');
+    return s.isAsset
+        ? ResolvedAudio.asset(s.assetPath)
+        : ResolvedAudio.file('/c/x');
   }
 
   @override

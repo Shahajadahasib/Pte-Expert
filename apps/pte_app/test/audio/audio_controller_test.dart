@@ -38,10 +38,11 @@ void main() {
     );
   });
 
-  AudioController practice() =>
-      service.controller(asset, AudioPolicy.practice);
-  AudioController exam([int pre = 3]) =>
-      service.controller(asset, AudioPolicy.exam(preDelay: Duration(seconds: pre)));
+  AudioController practice() => service.controller(asset, AudioPolicy.practice);
+  AudioController exam([int pre = 3]) => service.controller(
+    asset,
+    AudioPolicy.exam(preDelay: Duration(seconds: pre)),
+  );
 
   group('loading', () {
     test('loading -> ready with duration', () async {
@@ -53,17 +54,19 @@ void main() {
       expect(c.state.duration, const Duration(seconds: 40));
     });
 
-    test('load failure -> error with a clear message, then retry works',
-        () async {
-      final c = practice();
-      resolver.error = AudioUnavailable('No connection.');
-      await c.load();
-      expect(c.state.status, AudioStatus.error);
-      expect(c.state.error, 'No connection.');
-      resolver.error = null;
-      await c.retry();
-      expect(c.state.status, AudioStatus.ready);
-    });
+    test(
+      'load failure -> error with a clear message, then retry works',
+      () async {
+        final c = practice();
+        resolver.error = AudioUnavailable('No connection.');
+        await c.load();
+        expect(c.state.status, AudioStatus.error);
+        expect(c.state.error, 'No connection.');
+        resolver.error = null;
+        await c.retry();
+        expect(c.state.status, AudioStatus.ready);
+      },
+    );
 
     test('player failure (undecodable file) -> error', () async {
       final c = practice();
@@ -74,19 +77,21 @@ void main() {
       expect(c.state.error, 'The audio could not be loaded.');
     });
 
-    test('slow network: stays loading; concurrent loads share one request',
-        () async {
-      final c = practice();
-      resolver.gate = Completer<void>();
-      final a = c.load();
-      final b = c.load();
-      await Future<void>.delayed(Duration.zero);
-      expect(c.state.status, AudioStatus.loading);
-      resolver.gate!.complete();
-      await Future.wait([a, b]);
-      expect(resolver.resolves, 1);
-      expect(c.state.status, AudioStatus.ready);
-    });
+    test(
+      'slow network: stays loading; concurrent loads share one request',
+      () async {
+        final c = practice();
+        resolver.gate = Completer<void>();
+        final a = c.load();
+        final b = c.load();
+        await Future<void>.delayed(Duration.zero);
+        expect(c.state.status, AudioStatus.loading);
+        resolver.gate!.complete();
+        await Future.wait([a, b]);
+        expect(resolver.resolves, 1);
+        expect(c.state.status, AudioStatus.ready);
+      },
+    );
 
     test('disposed while loading: no state change, player released', () async {
       final c = practice();
@@ -101,29 +106,31 @@ void main() {
   });
 
   group('practice playback', () {
-    test('play, duplicate play ignored, pause, resume, replay, speed',
-        () async {
-      final c = practice();
-      await c.load();
-      await Future.wait([c.play(), c.play(), c.play()]);
-      final b = backends.last;
-      expect(b.count('play'), 1);
-      expect(c.state.status, AudioStatus.playing);
-      await c.pause();
-      expect(c.state.status, AudioStatus.paused);
-      await c.play();
-      expect(c.state.playsStarted, 1); // resume is not a new play
-      b.finish();
-      await Future<void>.delayed(Duration.zero);
-      expect(c.state.status, AudioStatus.completed);
-      await c.play(); // replay after completion
-      expect(c.state.playsStarted, 2);
-      expect(b.calls, contains('seek:0'));
-      await c.setSpeed(0.75);
-      expect(c.state.speed, 0.75);
-      await c.setSpeed(3.0); // not offered
-      expect(c.state.speed, 0.75);
-    });
+    test(
+      'play, duplicate play ignored, pause, resume, replay, speed',
+      () async {
+        final c = practice();
+        await c.load();
+        await Future.wait([c.play(), c.play(), c.play()]);
+        final b = backends.last;
+        expect(b.count('play'), 1);
+        expect(c.state.status, AudioStatus.playing);
+        await c.pause();
+        expect(c.state.status, AudioStatus.paused);
+        await c.play();
+        expect(c.state.playsStarted, 1); // resume is not a new play
+        b.finish();
+        await Future<void>.delayed(Duration.zero);
+        expect(c.state.status, AudioStatus.completed);
+        await c.play(); // replay after completion
+        expect(c.state.playsStarted, 2);
+        expect(b.calls, contains('seek:0'));
+        await c.setSpeed(0.75);
+        expect(c.state.speed, 0.75);
+        await c.setSpeed(3.0); // not offered
+        expect(c.state.speed, 0.75);
+      },
+    );
 
     test('only one prompt plays at a time', () async {
       final a = practice();
@@ -137,17 +144,19 @@ void main() {
       expect(service.active, same(b));
     });
 
-    test('interruption pauses; interruption end does not auto-resume',
-        () async {
-      final c = practice();
-      await c.load();
-      await c.play();
-      system.add(AudioSystemEvent.interruptionBegan);
-      expect(c.state.status, AudioStatus.paused);
-      system.add(AudioSystemEvent.interruptionEnded);
-      expect(c.state.status, AudioStatus.paused);
-      expect(backends.last.count('play'), 1);
-    });
+    test(
+      'interruption pauses; interruption end does not auto-resume',
+      () async {
+        final c = practice();
+        await c.load();
+        await c.play();
+        system.add(AudioSystemEvent.interruptionBegan);
+        expect(c.state.status, AudioStatus.paused);
+        system.add(AudioSystemEvent.interruptionEnded);
+        expect(c.state.status, AudioStatus.paused);
+        expect(backends.last.count('play'), 1);
+      },
+    );
 
     test('headphones unplugged (becoming noisy) pauses', () async {
       final c = practice();
@@ -157,15 +166,17 @@ void main() {
       expect(c.state.status, AudioStatus.paused);
     });
 
-    test('audio focus refused (call in progress) -> paused, not playing',
-        () async {
-      final c = practice();
-      await c.load();
-      focusGranted = false;
-      await c.play();
-      expect(c.state.status, AudioStatus.paused);
-      expect(backends.last.count('play'), 0);
-    });
+    test(
+      'audio focus refused (call in progress) -> paused, not playing',
+      () async {
+        final c = practice();
+        await c.load();
+        focusGranted = false;
+        await c.play();
+        expect(c.state.status, AudioStatus.paused);
+        expect(backends.last.count('play'), 0);
+      },
+    );
 
     test('dispose during playback stops the player; no later events', () async {
       final c = practice();
@@ -347,25 +358,27 @@ void main() {
       expect(requests, 3);
     });
 
-    test('transient failure recovers on retry; no partial file is kept',
-        () async {
-      var n = 0;
-      final r = CachingAudioResolver(
-        directory: () async => tmp,
-        retryDelay: Duration.zero,
-        client: MockClient((_) async {
-          n++;
-          if (n == 1) return http.Response('', 503);
-          return http.Response.bytes(List.filled(10, 1), 200);
-        }),
-      );
-      final f = await r.resolve(remote);
-      expect(File(f.path).lengthSync(), 10);
-      final leftovers = tmp
-          .listSync(recursive: true)
-          .where((e) => e.path.endsWith('.part'));
-      expect(leftovers, isEmpty);
-    });
+    test(
+      'transient failure recovers on retry; no partial file is kept',
+      () async {
+        var n = 0;
+        final r = CachingAudioResolver(
+          directory: () async => tmp,
+          retryDelay: Duration.zero,
+          client: MockClient((_) async {
+            n++;
+            if (n == 1) return http.Response('', 503);
+            return http.Response.bytes(List.filled(10, 1), 200);
+          }),
+        );
+        final f = await r.resolve(remote);
+        expect(File(f.path).lengthSync(), 10);
+        final leftovers = tmp
+            .listSync(recursive: true)
+            .where((e) => e.path.endsWith('.part'));
+        expect(leftovers, isEmpty);
+      },
+    );
 
     test('duplicate concurrent requests share one download', () async {
       var requests = 0;
@@ -377,7 +390,11 @@ void main() {
           return http.Response.bytes(List.filled(10, 1), 200);
         }),
       );
-      await Future.wait([r.resolve(remote), r.resolve(remote), r.preload(remote)]);
+      await Future.wait([
+        r.resolve(remote),
+        r.resolve(remote),
+        r.preload(remote),
+      ]);
       expect(requests, 1);
     });
 

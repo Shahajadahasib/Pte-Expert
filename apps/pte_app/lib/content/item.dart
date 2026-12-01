@@ -17,6 +17,7 @@ class Item {
     this.explanation,
     this.licence,
     this.reviewStatus,
+    this.difficulty,
   });
 
   final String id;
@@ -29,6 +30,9 @@ class Item {
   final Map<String, Object?>? explanation;
   final String? licence;
   final String? reviewStatus;
+
+  /// Author's difficulty estimate (0-1), not a calibrated measure.
+  final double? difficulty;
 
   TaskSpec get spec => taskSpecs[type]!;
 
@@ -43,6 +47,7 @@ class Item {
     explanation: (j['explanation'] as Map?)?.cast<String, Object?>(),
     licence: j['licence'] as String?,
     reviewStatus: j['review_status'] as String?,
+    difficulty: (j['difficulty_authored'] as num?)?.toDouble(),
   );
 
   /// A copy without anything that would help a candidate during an exam.

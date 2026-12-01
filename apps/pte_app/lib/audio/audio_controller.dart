@@ -68,7 +68,8 @@ class AudioController extends ChangeNotifier {
   // ------------------------------------------------------------- loading
   /// Loads (and, for remote sources, downloads) the audio. Safe to call
   /// repeatedly: concurrent calls share one load.
-  Future<void> load() => _loading ??= _load().whenComplete(() => _loading = null);
+  Future<void> load() =>
+      _loading ??= _load().whenComplete(() => _loading = null);
 
   Future<void> _load() async {
     if (_disposed) return;

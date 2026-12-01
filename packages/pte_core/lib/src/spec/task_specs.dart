@@ -373,6 +373,29 @@ final Map<TaskType, TaskSpec> taskSpecs = {
     s.type: s,
 };
 
+/// Pause before listening audio starts, where Pearson states one (Listening
+/// format page, retrieved 2026-11-29; docs/16). Types not listed have no
+/// stated pause: their audio starts when the item is ready. Not invented.
+const Map<TaskType, Duration> preAudioPause = {
+  TaskType.listeningMultipleChoiceMultiple: Duration(seconds: 7),
+  TaskType.listeningFillInBlanks: Duration(seconds: 7),
+  TaskType.listeningMultipleChoiceSingle: Duration(seconds: 5),
+  TaskType.highlightIncorrectWords: Duration(seconds: 10),
+};
+
+/// Prompt (audio) lengths Pearson states for listening tasks, in seconds
+/// (same source). Used to validate generated or recorded audio.
+const Map<TaskType, ({int min, int max})> listeningPromptSeconds = {
+  TaskType.summarizeSpokenText: (min: 60, max: 90),
+  TaskType.listeningMultipleChoiceMultiple: (min: 80, max: 120),
+  TaskType.listeningFillInBlanks: (min: 30, max: 60),
+  TaskType.highlightCorrectSummary: (min: 30, max: 90),
+  TaskType.listeningMultipleChoiceSingle: (min: 30, max: 60),
+  TaskType.selectMissingWord: (min: 20, max: 70),
+  TaskType.highlightIncorrectWords: (min: 15, max: 50),
+  TaskType.writeFromDictation: (min: 3, max: 5),
+};
+
 /// Section time ranges ("approx.") from the Score Guide.
 const Map<Section, ({int minMinutes, int maxMinutes})> sectionMinutes = {
   Section.speakingWriting: (minMinutes: 76, maxMinutes: 84),

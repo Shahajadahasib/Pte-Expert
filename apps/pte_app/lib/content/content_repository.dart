@@ -15,22 +15,28 @@ abstract interface class ContentRepository {
 }
 
 class AssetContentRepository implements ContentRepository {
-  AssetContentRepository({AssetBundle? bundle, this.path = _defaultPath})
+  AssetContentRepository({AssetBundle? bundle, this.paths = defaultPaths})
     : _bundle = bundle ?? rootBundle;
 
-  static const _defaultPath = 'assets/content/sample_bank.json';
+  static const defaultPaths = [
+    'assets/content/sample_bank.json',
+    'assets/content/listening_bank.json',
+  ];
   final AssetBundle _bundle;
-  final String path;
+  final List<String> paths;
   List<Item>? _cache;
 
   @override
   Future<List<Item>> allItems() async {
     if (_cache != null) return _cache!;
-    final raw = jsonDecode(await _bundle.loadString(path)) as Map;
-    return _cache = [
-      for (final j in raw['items'] as List)
-        Item.fromJson((j as Map).cast<String, Object?>()),
-    ];
+    final items = <Item>[];
+    for (final path in paths) {
+      final raw = jsonDecode(await _bundle.loadString(path)) as Map;
+      for (final j in raw['items'] as List) {
+        items.add(Item.fromJson((j as Map).cast<String, Object?>()));
+      }
+    }
+    return _cache = items;
   }
 
   @override

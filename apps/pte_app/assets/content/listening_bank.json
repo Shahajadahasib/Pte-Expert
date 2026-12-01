@@ -1,0 +1,1411 @@
+{
+  "bank_version": "listening-0.1.0",
+  "notice": "Original practice items written for this app. Audio is synthetic (text-to-speech), not human recordings. Not Pearson material. Items have passed automated checks only; no human expert review yet.",
+  "audio_credit": "Voice: Piper en-us-libritts-high, trained on LibriTTS (CC BY 4.0, http://www.openslr.org/60/).",
+  "items": [
+    {
+      "id": "sst-0001",
+      "type": "summarizeSpokenText",
+      "version": 1,
+      "topic": "urban ecology",
+      "difficulty_authored": 0.5,
+      "licence": "original",
+      "review_status": "automated-checks-only",
+      "content": {
+        "prompt": "You will hear a short lecture. Write a summary for a fellow student who was not present. Write 50-70 words.",
+        "audio": {
+          "uri": "asset:assets/audio/sst-0001.mp3",
+          "synthetic": true,
+          "voice": "piper en-us-libritts-high (speaker 12)",
+          "speed": 1.0,
+          "duration_ms": 67892
+        }
+      },
+      "answer_key": {},
+      "explanation": {
+        "transcript": "Today I want to look at a surprising place for wildlife: the modern city. For a long time ecologists treated cities as biological deserts, places where only pigeons, rats and a few weeds could survive. That view has changed. Surveys in European and North American cities have found that some urban areas contain more plant species than the farmland around them. Part of the reason is variety. A single city block can include sunny walls, shaded courtyards, damp drains and small gardens, and each of these supports different organisms. Gardeners also introduce plants from all over the world, and some of these escape and establish themselves. However, we should be careful not to celebrate too quickly. Many of the species that thrive in cities are generalists, animals and plants that can live almost anywhere. Specialists, which depend on one particular habitat, still tend to disappear when land is built on. So the real question for planners is not whether cities can hold wildlife, but which wildlife, and how green spaces can be connected so that more sensitive species can move between them.",
+        "key_points": [
+          "Cities were once considered biological deserts.",
+          "Some cities hold more plant species than surrounding farmland.",
+          "Reasons: varied micro-habitats and introduced garden plants.",
+          "Most urban species are generalists; specialists still decline.",
+          "Planners should connect green spaces."
+        ]
+      },
+      "model_answer": "The lecture argues that cities, once seen as biological deserts, can contain many species because they offer varied small habitats and introduced plants. However, most urban species are generalists, while specialists still disappear when land is developed, so planners should connect green spaces to support more sensitive wildlife."
+    },
+    {
+      "id": "sst-0002",
+      "type": "summarizeSpokenText",
+      "version": 1,
+      "topic": "economics",
+      "difficulty_authored": 0.6,
+      "licence": "original",
+      "review_status": "automated-checks-only",
+      "content": {
+        "prompt": "You will hear a short lecture. Write a summary for a fellow student who was not present. Write 50-70 words.",
+        "audio": {
+          "uri": "asset:assets/audio/sst-0002.mp3",
+          "synthetic": true,
+          "voice": "piper en-us-libritts-high (speaker 40)",
+          "speed": 1.0,
+          "duration_ms": 60682
+        }
+      },
+      "answer_key": {},
+      "explanation": {
+        "transcript": "Let's consider why prices in some markets seem to rise quickly but fall slowly. Economists sometimes call this pattern rockets and feathers. When the cost of an input such as crude oil goes up, petrol stations tend to raise their prices within days. When the cost falls, however, pump prices often drift down over several weeks. There are a few explanations. One is that consumers search harder for cheaper options when prices are rising, because they notice the change and feel it in their budgets. When prices are falling, people relax and stop comparing, which gives sellers less reason to cut quickly. A second explanation involves stock. A station may have bought fuel at the old, higher price and wants to sell that fuel without a loss. A third explanation is less comfortable: in markets with only a few sellers, firms may simply follow each other and avoid starting a price war. Regulators in several countries now publish daily price data online, hoping that easier comparison will make the feathers fall a little faster.",
+        "key_points": [
+          "Prices rise quickly but fall slowly ('rockets and feathers').",
+          "Consumers search less when prices fall.",
+          "Sellers want to sell stock bought at higher prices.",
+          "Few sellers may follow each other and avoid price wars.",
+          "Regulators publish daily price data."
+        ]
+      },
+      "model_answer": "The speaker explains the rockets and feathers pattern, where prices rise quickly but fall slowly. Possible causes are that consumers compare less when prices fall, sellers want to clear stock bought at higher prices, and firms in concentrated markets avoid price wars. Regulators publish price data to speed up decreases."
+    },
+    {
+      "id": "sst-0003",
+      "type": "summarizeSpokenText",
+      "version": 1,
+      "topic": "psychology of memory",
+      "difficulty_authored": 0.5,
+      "licence": "original",
+      "review_status": "automated-checks-only",
+      "content": {
+        "prompt": "You will hear a short lecture. Write a summary for a fellow student who was not present. Write 50-70 words.",
+        "audio": {
+          "uri": "asset:assets/audio/sst-0003.mp3",
+          "synthetic": true,
+          "voice": "piper en-us-libritts-high (speaker 88)",
+          "speed": 0.95,
+          "duration_ms": 61440
+        }
+      },
+      "answer_key": {},
+      "explanation": {
+        "transcript": "Most students prepare for exams by reading their notes again and again. It feels productive, because the material becomes familiar. Unfortunately, familiarity is not the same as memory. Research on what psychologists call retrieval practice shows that trying to recall information, rather than simply reviewing it, produces much stronger long-term learning. In a typical experiment, one group of students reads a text four times, while another group reads it once and then writes down everything they can remember on three separate occasions. A week later, the second group recalls considerably more, even though during the study session they felt less confident. The act of pulling information out of memory seems to strengthen the routes we use to find it again. Spacing also matters. Practice spread over several days beats the same amount of practice crammed into one evening. The practical message is simple: close the book, test yourself, check the answers, and come back to the same material a few days later.",
+        "key_points": [
+          "Rereading creates familiarity, not memory.",
+          "Retrieval practice produces stronger long-term learning.",
+          "Experiment: recall group remembered more a week later.",
+          "Spaced practice beats cramming.",
+          "Advice: test yourself and revisit material later."
+        ]
+      },
+      "model_answer": "The lecture explains that rereading notes creates familiarity but not durable memory. Retrieval practice, actively recalling information, leads to better long-term learning even though it feels less comfortable, and spacing practice over several days is more effective than cramming, so students should test themselves repeatedly."
+    },
+    {
+      "id": "sst-0004",
+      "type": "summarizeSpokenText",
+      "version": 1,
+      "topic": "history of technology",
+      "difficulty_authored": 0.55,
+      "licence": "original",
+      "review_status": "automated-checks-only",
+      "content": {
+        "prompt": "You will hear a short lecture. Write a summary for a fellow student who was not present. Write 50-70 words.",
+        "audio": {
+          "uri": "asset:assets/audio/sst-0004.mp3",
+          "synthetic": true,
+          "voice": "piper en-us-libritts-high (speaker 150)",
+          "speed": 1.05,
+          "duration_ms": 72306
+        }
+      },
+      "answer_key": {},
+      "explanation": {
+        "transcript": "When we think of the invention that changed office work, we usually picture the computer. Yet an earlier and much simpler device had an enormous effect: the vertical filing cabinet. Before the late nineteenth century, businesses stored letters in bound books or in boxes laid flat on shelves. Finding a particular document could take a clerk a long time, and as companies grew, the volume of paper became unmanageable. The vertical file, in which folders stand upright in a drawer and are arranged by name, subject or date, allowed any document to be located in seconds. This had consequences beyond convenience. Managers could now keep detailed records of sales, staff and correspondence, which made larger and more centralised organisations possible. It also created new jobs, since filing became a recognised skill, and many of the first clerks hired for it were women entering office work. So a piece of furniture helped shape both the structure of the modern company and the composition of its workforce. Historians of technology often make a similar point about other ordinary objects. We tend to remember dramatic machines, but the quiet tools that organise information, from index cards to standard paper sizes, frequently shape how institutions actually work.",
+        "key_points": [
+          "The vertical filing cabinet changed office work.",
+          "Previously letters were in bound books or flat boxes; slow to find.",
+          "Upright folders made documents quick to locate.",
+          "Enabled detailed records and larger, centralised organisations.",
+          "Created filing jobs, many taken by women."
+        ]
+      },
+      "model_answer": "The speaker argues that the vertical filing cabinet transformed office work. By replacing bound books and flat boxes, it made documents quick to find, enabling detailed record keeping and larger, centralised companies, and it created filing jobs that brought many women into office employment."
+    },
+    {
+      "id": "sst-0005",
+      "type": "summarizeSpokenText",
+      "version": 1,
+      "topic": "public health",
+      "difficulty_authored": 0.65,
+      "licence": "original",
+      "review_status": "automated-checks-only",
+      "content": {
+        "prompt": "You will hear a short lecture. Write a summary for a fellow student who was not present. Write 50-70 words.",
+        "audio": {
+          "uri": "asset:assets/audio/sst-0005.mp3",
+          "synthetic": true,
+          "voice": "piper en-us-libritts-high (speaker 230)",
+          "speed": 1.0,
+          "duration_ms": 71993
+        }
+      },
+      "answer_key": {},
+      "explanation": {
+        "transcript": "Public health campaigns often try to change behaviour by giving people information. If smokers knew how harmful cigarettes were, the reasoning goes, they would quit. Information does matter, but on its own it is usually a weak tool. Studies of hand washing in hospitals illustrate the point. Almost every doctor and nurse knows that clean hands prevent infections, yet observed rates of hand washing have historically been far below what guidelines require. What has worked better is changing the environment. Placing alcohol gel dispensers at the entrance to every patient room, rather than at the end of a corridor, raises use substantially. Feedback helps too: when wards receive regular reports on their own compliance, rates improve. Social expectations also play a role, especially when senior staff are seen to follow the rules. The broader lesson is that people are more likely to act on what they know when the healthy choice is also the easy and the normal one. The same principle has been applied well beyond hospitals. Cafeterias that place fruit and water at eye level, near the till, sell more of them. Pension schemes that enrol employees automatically, while still allowing them to leave, have far higher participation than schemes that require people to sign up. In each case, nobody is forced to do anything; the design of the situation simply makes one option more convenient than the others.",
+        "key_points": [
+          "Information alone is a weak tool for behaviour change.",
+          "Hospital staff know about hand washing but compliance was low.",
+          "Dispensers at room entrances increased use.",
+          "Feedback and senior staff example helped.",
+          "Make the healthy choice easy and normal."
+        ]
+      },
+      "model_answer": "The lecture argues that information alone rarely changes behaviour. Although hospital staff know hand washing prevents infection, compliance was low; it improved when gel dispensers were placed at room entrances, wards received feedback, and senior staff modelled the behaviour, showing healthy choices should be easy and normal."
+    },
+    {
+      "id": "lmcm-0001",
+      "type": "listeningMultipleChoiceMultiple",
+      "version": 1,
+      "topic": "marine biology",
+      "difficulty_authored": 0.55,
+      "licence": "original",
+      "review_status": "automated-checks-only",
+      "content": {
+        "question": "According to the speaker, which of the following are true of reef-building corals?",
+        "options": {
+          "A": "They rely on algae inside their tissues for much of their food.",
+          "B": "They grow mainly in deep water where temperatures are stable.",
+          "C": "A bleached coral can recover if the water cools fairly soon.",
+          "D": "They cover about a quarter of the ocean floor.",
+          "E": "Heat-tolerant breeding is expected to make cutting ocean warming unnecessary."
+        },
+        "audio": {
+          "uri": "asset:assets/audio/lmcm-0001.mp3",
+          "synthetic": true,
+          "voice": "piper en-us-libritts-high (speaker 7)",
+          "speed": 1.0,
+          "duration_ms": 86883
+        }
+      },
+      "answer_key": {
+        "correct": [
+          "A",
+          "C"
+        ]
+      },
+      "explanation": {
+        "transcript": "Coral reefs are often described as the rainforests of the sea, and the comparison is a fair one. Although reefs cover well under one percent of the ocean floor, they provide a home for roughly a quarter of all known marine species. The reef itself is built by tiny animals called polyps, which take calcium from seawater and lay down a hard skeleton beneath them. Over thousands of years, these skeletons accumulate into structures large enough to be seen from space. Most reef-building corals depend on a partnership with microscopic algae that live inside their tissues. The algae use sunlight to produce sugars, and they pass much of this food to the coral. In return, the coral offers the algae shelter and nutrients. This is why reef-building corals grow mainly in shallow, clear water, where light can reach them. The partnership is also fragile. When the water becomes too warm for several weeks, the coral expels its algae and turns white, a process known as bleaching. A bleached coral is not yet dead, and it can recover if temperatures return to normal fairly quickly. However, repeated or prolonged heat stress leaves corals starving and vulnerable to disease. Scientists are now experimenting with breeding corals that tolerate higher temperatures, although most agree that this can only buy time rather than replace reductions in ocean warming.",
+        "summary": "Correct: A, C.",
+        "distractors": {
+          "B": "The speaker says they grow mainly in shallow, clear water where light reaches them.",
+          "D": "Reefs cover well under one percent of the ocean floor; a quarter refers to the share of marine species.",
+          "E": "Most scientists say breeding can only buy time, not replace reductions in warming."
+        }
+      }
+    },
+    {
+      "id": "lmcm-0002",
+      "type": "listeningMultipleChoiceMultiple",
+      "version": 1,
+      "topic": "linguistics",
+      "difficulty_authored": 0.6,
+      "licence": "original",
+      "review_status": "automated-checks-only",
+      "content": {
+        "question": "Which of the following does the speaker say about research on bilingual children?",
+        "options": {
+          "A": "Early studies were flawed in how they selected and tested children.",
+          "B": "Bilingual children have much larger total vocabularies than monolingual children.",
+          "C": "Evidence for a general mental-control advantage is mixed.",
+          "D": "Bilingual upbringing causes long-term language delay.",
+          "E": "Parents should use only one language at home."
+        },
+        "audio": {
+          "uri": "asset:assets/audio/lmcm-0002.mp3",
+          "synthetic": true,
+          "voice": "piper en-us-libritts-high (speaker 55)",
+          "speed": 1.05,
+          "duration_ms": 87405
+        }
+      },
+      "answer_key": {
+        "correct": [
+          "A",
+          "C"
+        ]
+      },
+      "explanation": {
+        "transcript": "Children who grow up with two languages were once thought to be at a disadvantage. Early twentieth century studies reported that bilingual children scored lower on intelligence tests, and parents were sometimes advised to use only one language at home. We now know that many of those studies were badly designed. They often compared children from poor immigrant families with wealthier monolingual children, and they tested everyone in a language the bilingual children were still learning. More careful research gives a different picture. Bilingual children may know fewer words in each separate language at a young age, but when the words in both languages are counted together, their total vocabulary is usually similar to that of monolingual children. There have also been claims that managing two languages trains general mental control, the ability to ignore distractions and switch between tasks. These claims attracted a great deal of attention. However, large recent studies have produced mixed results, and many researchers now think any such advantage is small or limited to particular situations. What is not in doubt is that the second language itself is valuable, socially, culturally and economically, and that there is no good evidence that raising a child bilingually causes language delay or confusion in the long term.",
+        "summary": "Correct: A, C.",
+        "distractors": {
+          "B": "Total vocabulary is described as usually similar, not much larger.",
+          "D": "The speaker says there is no good evidence of long-term delay.",
+          "E": "This was old advice based on flawed studies."
+        }
+      }
+    },
+    {
+      "id": "lmcm-0003",
+      "type": "listeningMultipleChoiceMultiple",
+      "version": 1,
+      "topic": "architecture",
+      "difficulty_authored": 0.5,
+      "licence": "original",
+      "review_status": "automated-checks-only",
+      "content": {
+        "question": "Which features of traditional buildings does the speaker describe as helping to keep interiors cool?",
+        "options": {
+          "A": "Tower openings placed high up to catch stronger wind.",
+          "B": "Thin walls that let heat escape quickly during the day.",
+          "C": "Passing incoming air over water or through underground channels.",
+          "D": "Dark roofs that absorb sunlight.",
+          "E": "Shaded courtyards with trees."
+        },
+        "audio": {
+          "uri": "asset:assets/audio/lmcm-0003.mp3",
+          "synthetic": true,
+          "voice": "piper en-us-libritts-high (speaker 101)",
+          "speed": 0.95,
+          "duration_ms": 93022
+        }
+      },
+      "answer_key": {
+        "correct": [
+          "A",
+          "C",
+          "E"
+        ]
+      },
+      "explanation": {
+        "transcript": "Before air conditioning, builders in hot climates relied on design to keep people comfortable, and many of those techniques are being studied again today. One of the most elegant is the wind catcher, a tall tower found on traditional buildings in parts of the Middle East. The tower has openings near the top, where the wind is stronger and the air is cleaner. Air entering these openings is directed down a shaft into the rooms below, and warm air inside the house escapes through other openings. In some designs, the incoming air passes over a pool of water or through an underground channel, which cools it further by evaporation and contact with the earth. Thick walls made of mud brick or stone also played a part. They absorb heat slowly during the day, so the interior stays cool, and release that heat at night, when it is less of a problem. Courtyards with trees provided shade and created small differences in air pressure that kept air moving. Modern architects are interested in these ideas not out of nostalgia but because cooling now accounts for a large and growing share of electricity use in hot countries. Combining traditional passive techniques with modern materials and sensors could reduce that demand considerably, although such buildings require careful design for each specific climate and site. A technique that works well in a dry desert city may perform poorly in a humid coastal one, where evaporation cools far less effectively and moisture can cause damage. For that reason, researchers are building detailed computer models before recommending any design for a new location.",
+        "summary": "Correct: A, C, E.",
+        "distractors": {
+          "B": "The speaker describes thick walls that absorb heat slowly.",
+          "D": "Roof colour is not mentioned."
+        }
+      }
+    },
+    {
+      "id": "lmcm-0004",
+      "type": "listeningMultipleChoiceMultiple",
+      "version": 1,
+      "topic": "space science",
+      "difficulty_authored": 0.65,
+      "licence": "original",
+      "review_status": "automated-checks-only",
+      "content": {
+        "question": "Which problems caused by the growing number of satellites does the speaker mention?",
+        "options": {
+          "A": "Fast-moving debris can damage working spacecraft.",
+          "B": "Satellites block internet access in remote areas.",
+          "C": "Reflected sunlight creates streaks in telescope images.",
+          "D": "Satellites raise the temperature of the upper atmosphere.",
+          "E": "Launch costs have made space exploration unaffordable."
+        },
+        "audio": {
+          "uri": "asset:assets/audio/lmcm-0004.mp3",
+          "synthetic": true,
+          "voice": "piper en-us-libritts-high (speaker 310)",
+          "speed": 1.0,
+          "duration_ms": 92786
+        }
+      },
+      "answer_key": {
+        "correct": [
+          "A",
+          "C"
+        ]
+      },
+      "explanation": {
+        "transcript": "There are now thousands of satellites in low orbit around the Earth, and the number is rising rapidly as companies launch large groups of small satellites to provide internet access. This brings benefits, particularly for remote communities, but it also creates problems that are becoming harder to ignore. The first is debris. Old satellites, spent rocket stages and fragments from past collisions travel at around seven or eight kilometres per second. At that speed, even a piece the size of a coin can disable a working spacecraft. Each collision produces more fragments, and some experts worry about a chain reaction in which certain orbits become too crowded to use safely. The second problem affects astronomers. Sunlight reflecting off satellites produces bright streaks across telescope images taken around dawn and dusk. Some operators have tried darker coatings and sun shades, which help, but do not remove the streaks entirely. There are partial solutions. New rules in some countries require operators to remove satellites from orbit within a few years of the end of their missions, usually by lowering them so that they burn up in the atmosphere. Engineers are also testing methods to capture larger pieces of debris. But because space is shared by every nation, the speaker suggests that lasting solutions will depend on international agreement rather than on any single government.",
+        "summary": "Correct: A, C.",
+        "distractors": {
+          "B": "Internet access for remote communities is described as a benefit.",
+          "D": "Atmospheric temperature is not mentioned; satellites burning up is a disposal method.",
+          "E": "Launch costs are not discussed."
+        }
+      }
+    },
+    {
+      "id": "lmcm-0005",
+      "type": "listeningMultipleChoiceMultiple",
+      "version": 1,
+      "topic": "sociology of work",
+      "difficulty_authored": 0.55,
+      "licence": "original",
+      "review_status": "automated-checks-only",
+      "content": {
+        "question": "Why does the speaker urge caution about the results of four-day week trials?",
+        "options": {
+          "A": "The participating companies may not represent all types of workplaces.",
+          "B": "Productivity fell sharply in most trials.",
+          "C": "Many results came from surveys rather than independent measures.",
+          "D": "The trials were too short to show whether benefits last.",
+          "E": "Employees reported higher stress levels."
+        },
+        "audio": {
+          "uri": "asset:assets/audio/lmcm-0005.mp3",
+          "synthetic": true,
+          "voice": "piper en-us-libritts-high (speaker 402)",
+          "speed": 1.05,
+          "duration_ms": 96182
+        }
+      },
+      "answer_key": {
+        "correct": [
+          "A",
+          "C",
+          "D"
+        ]
+      },
+      "explanation": {
+        "transcript": "During the last few years, many organisations have experimented with a four day working week, in which staff work fewer hours for the same pay. The results of these trials have been widely reported, so it is worth looking at them carefully. In most published trials, companies reported that productivity stayed roughly the same, and employees reported lower stress and better sleep. A majority of participating companies chose to continue the arrangement after the trial ended. Those are encouraging findings. However, there are several reasons for caution. First, the companies that volunteered were probably those most likely to succeed, such as office based firms with flexible tasks. Hospitals, schools or factories, where work must be covered at specific times, face very different challenges. Second, many results were based on what employees and managers said in surveys rather than on independent measures of output. Third, trials typically lasted around six months, which is too short to show whether the benefits last once the novelty wears off. None of this means the idea should be dismissed. It means that we need longer studies, across a wider range of industries, with objective measures, before drawing firm conclusions about the economy as a whole. It would also help to know more about how the extra day is organised. In some trials everyone had the same day off, while in others staff took turns so that the business stayed open five days a week. Some firms cut unnecessary meetings and long email chains to make the shorter week possible, which raises an interesting question: were the gains caused by fewer hours, or by the careful review of working practices that the trials required? Separating these two effects should be a priority for future research.",
+        "summary": "Correct: A, C, D.",
+        "distractors": {
+          "B": "Productivity was reported to stay roughly the same.",
+          "E": "Employees reported lower stress."
+        }
+      }
+    },
+    {
+      "id": "lfib-0001",
+      "type": "listeningFillInBlanks",
+      "version": 1,
+      "topic": "agriculture",
+      "difficulty_authored": 0.45,
+      "licence": "original",
+      "review_status": "automated-checks-only",
+      "content": {
+        "segments": [
+          "Farmers have rotated crops for centuries, but the practice is receiving new ",
+          " from scientists. Growing beans or peas in one season adds nitrogen to the soil, which ",
+          " the need for artificial fertiliser the following year. Rotation also interrupts the life cycle of pests that ",
+          " in a single crop. The main obstacle is economic, because the most ",
+          " crop is often the one farmers would prefer to grow every year. Prices for beans are often lower, and switching crops can require different machinery and new buyers. Some governments now offer payments to farmers who adopt longer rotations, arguing that healthier soil benefits everyone, not only the farmer who owns the field."
+        ],
+        "audio": {
+          "uri": "asset:assets/audio/lfib-0001.mp3",
+          "synthetic": true,
+          "voice": "piper en-us-libritts-high (speaker 19)",
+          "speed": 1.0,
+          "duration_ms": 34638
+        }
+      },
+      "answer_key": {
+        "blanks": [
+          [
+            "attention"
+          ],
+          [
+            "reduces"
+          ],
+          [
+            "specialise"
+          ],
+          [
+            "profitable"
+          ]
+        ]
+      },
+      "explanation": {
+        "transcript": "Farmers have rotated crops for centuries, but the practice is receiving new attention from scientists. Growing beans or peas in one season adds nitrogen to the soil, which reduces the need for artificial fertiliser the following year. Rotation also interrupts the life cycle of pests that specialise in a single crop. The main obstacle is economic, because the most profitable crop is often the one farmers would prefer to grow every year. Prices for beans are often lower, and switching crops can require different machinery and new buyers. Some governments now offer payments to farmers who adopt longer rotations, arguing that healthier soil benefits everyone, not only the farmer who owns the field.",
+        "summary": "Missing words: attention, reduces, specialise, profitable."
+      }
+    },
+    {
+      "id": "lfib-0002",
+      "type": "listeningFillInBlanks",
+      "version": 1,
+      "topic": "neuroscience",
+      "difficulty_authored": 0.55,
+      "licence": "original",
+      "review_status": "automated-checks-only",
+      "content": {
+        "segments": [
+          "Sleep is not simply a period of rest for the brain. During deep sleep, the brain ",
+          " patterns of activity from the day, and this appears to help ",
+          " new memories. Sleep also seems to support the removal of waste ",
+          " that build up while we are awake. Even a single night of poor sleep can affect ",
+          ", although the long-term effects of mild sleep loss are still being investigated. Researchers also note large differences between individuals. Some people function well on six hours, while others need nine, and the amount we need changes as we age. Teenagers, for example, tend to fall asleep later in the evening, which is one reason some schools have experimented with starting lessons later in the morning."
+        ],
+        "audio": {
+          "uri": "asset:assets/audio/lfib-0002.mp3",
+          "synthetic": true,
+          "voice": "piper en-us-libritts-high (speaker 73)",
+          "speed": 1.05,
+          "duration_ms": 44982
+        }
+      },
+      "answer_key": {
+        "blanks": [
+          [
+            "replays"
+          ],
+          [
+            "consolidate"
+          ],
+          [
+            "products"
+          ],
+          [
+            "concentration"
+          ]
+        ]
+      },
+      "explanation": {
+        "transcript": "Sleep is not simply a period of rest for the brain. During deep sleep, the brain replays patterns of activity from the day, and this appears to help consolidate new memories. Sleep also seems to support the removal of waste products that build up while we are awake. Even a single night of poor sleep can affect concentration, although the long-term effects of mild sleep loss are still being investigated. Researchers also note large differences between individuals. Some people function well on six hours, while others need nine, and the amount we need changes as we age. Teenagers, for example, tend to fall asleep later in the evening, which is one reason some schools have experimented with starting lessons later in the morning.",
+        "summary": "Missing words: replays, consolidate, products, concentration."
+      }
+    },
+    {
+      "id": "lfib-0003",
+      "type": "listeningFillInBlanks",
+      "version": 1,
+      "topic": "business",
+      "difficulty_authored": 0.5,
+      "licence": "original",
+      "review_status": "automated-checks-only",
+      "content": {
+        "segments": [
+          "Small businesses often fail not because their products are poor, but because they run out of cash. A company can be ",
+          " on paper while still lacking the money to pay its suppliers this month. Customers may take sixty days to pay their ",
+          ", while rent and wages are due immediately. For this reason, advisers recommend a detailed cash flow ",
+          ", updated every week, and a ",
+          " that would cover at least three months of essential costs. Some owners also negotiate shorter payment terms with their customers, or offer a small discount for early payment. These measures may slightly reduce income, but they make it far less likely that a temporary shortage of cash will close an otherwise healthy business."
+        ],
+        "audio": {
+          "uri": "asset:assets/audio/lfib-0003.mp3",
+          "synthetic": true,
+          "voice": "piper en-us-libritts-high (speaker 120)",
+          "speed": 0.95,
+          "duration_ms": 44486
+        }
+      },
+      "answer_key": {
+        "blanks": [
+          [
+            "profitable"
+          ],
+          [
+            "invoices"
+          ],
+          [
+            "forecast"
+          ],
+          [
+            "reserve"
+          ]
+        ]
+      },
+      "explanation": {
+        "transcript": "Small businesses often fail not because their products are poor, but because they run out of cash. A company can be profitable on paper while still lacking the money to pay its suppliers this month. Customers may take sixty days to pay their invoices, while rent and wages are due immediately. For this reason, advisers recommend a detailed cash flow forecast, updated every week, and a reserve that would cover at least three months of essential costs. Some owners also negotiate shorter payment terms with their customers, or offer a small discount for early payment. These measures may slightly reduce income, but they make it far less likely that a temporary shortage of cash will close an otherwise healthy business.",
+        "summary": "Missing words: profitable, invoices, forecast, reserve."
+      }
+    },
+    {
+      "id": "lfib-0004",
+      "type": "listeningFillInBlanks",
+      "version": 1,
+      "topic": "art history",
+      "difficulty_authored": 0.6,
+      "licence": "original",
+      "review_status": "automated-checks-only",
+      "content": {
+        "segments": [
+          "Many famous paintings looked very different when they were first completed. Over time, varnish turns yellow and dirt ",
+          " on the surface. Some pigments also change colour, so that a sky painted in bright blue may now appear almost ",
+          ". Conservators use chemical analysis to identify the original ",
+          ", but restoration remains ",
+          ", because removing later layers can never be fully reversed. Experts therefore disagree about how far to go. Some argue that a painting should be returned as closely as possible to the artist's intention, while others believe that the marks of time are part of its history and should be respected. Most museums now prefer cautious treatment and detailed records of every intervention."
+        ],
+        "audio": {
+          "uri": "asset:assets/audio/lfib-0004.mp3",
+          "synthetic": true,
+          "voice": "piper en-us-libritts-high (speaker 205)",
+          "speed": 1.0,
+          "duration_ms": 44460
+        }
+      },
+      "answer_key": {
+        "blanks": [
+          [
+            "accumulates"
+          ],
+          [
+            "grey"
+          ],
+          [
+            "materials"
+          ],
+          [
+            "controversial"
+          ]
+        ]
+      },
+      "explanation": {
+        "transcript": "Many famous paintings looked very different when they were first completed. Over time, varnish turns yellow and dirt accumulates on the surface. Some pigments also change colour, so that a sky painted in bright blue may now appear almost grey. Conservators use chemical analysis to identify the original materials, but restoration remains controversial, because removing later layers can never be fully reversed. Experts therefore disagree about how far to go. Some argue that a painting should be returned as closely as possible to the artist's intention, while others believe that the marks of time are part of its history and should be respected. Most museums now prefer cautious treatment and detailed records of every intervention.",
+        "summary": "Missing words: accumulates, grey, materials, controversial."
+      }
+    },
+    {
+      "id": "lfib-0005",
+      "type": "listeningFillInBlanks",
+      "version": 1,
+      "topic": "transport",
+      "difficulty_authored": 0.5,
+      "licence": "original",
+      "review_status": "automated-checks-only",
+      "content": {
+        "segments": [
+          "Electric buses are spreading quickly in cities around the world. They produce no exhaust on the street, which ",
+          " local air quality, and they are much quieter than diesel vehicles. Their purchase price is higher, but ",
+          " costs tend to be lower because electric motors have fewer moving parts. The greatest ",
+          " is charging, since a large fleet needs a reliable ",
+          " of power at the depot overnight. Transport authorities must work closely with electricity companies to upgrade local networks, and some cities install fast chargers at the end of busy routes so that buses can top up during short breaks. Planning these systems carefully is essential, because a bus that runs out of power in traffic causes far more disruption than a late diesel vehicle."
+        ],
+        "audio": {
+          "uri": "asset:assets/audio/lfib-0005.mp3",
+          "synthetic": true,
+          "voice": "piper en-us-libritts-high (speaker 280)",
+          "speed": 1.05,
+          "duration_ms": 41534
+        }
+      },
+      "answer_key": {
+        "blanks": [
+          [
+            "improves"
+          ],
+          [
+            "maintenance"
+          ],
+          [
+            "challenge"
+          ],
+          [
+            "supply"
+          ]
+        ]
+      },
+      "explanation": {
+        "transcript": "Electric buses are spreading quickly in cities around the world. They produce no exhaust on the street, which improves local air quality, and they are much quieter than diesel vehicles. Their purchase price is higher, but maintenance costs tend to be lower because electric motors have fewer moving parts. The greatest challenge is charging, since a large fleet needs a reliable supply of power at the depot overnight. Transport authorities must work closely with electricity companies to upgrade local networks, and some cities install fast chargers at the end of busy routes so that buses can top up during short breaks. Planning these systems carefully is essential, because a bus that runs out of power in traffic causes far more disruption than a late diesel vehicle.",
+        "summary": "Missing words: improves, maintenance, challenge, supply."
+      }
+    },
+    {
+      "id": "hcs-0001",
+      "type": "highlightCorrectSummary",
+      "version": 1,
+      "topic": "anthropology",
+      "difficulty_authored": 0.5,
+      "licence": "original",
+      "review_status": "automated-checks-only",
+      "content": {
+        "question": "Select the summary that best matches the recording.",
+        "options": {
+          "A": "Factories adopted task-based time because workers preferred it, and clocks were introduced only much later.",
+          "B": "People once measured time by tasks, but factories required synchronised hourly work, enforced against resistance, a shift that may underlie modern concern about wasting time.",
+          "C": "Historians have shown that farmers worked longer hours than factory workers, which explains modern anxiety about time.",
+          "D": "Clocks were invented to help farmers cook and milk cows more efficiently."
+        },
+        "audio": {
+          "uri": "asset:assets/audio/hcs-0001.mp3",
+          "synthetic": true,
+          "voice": "piper en-us-libritts-high (speaker 33)",
+          "speed": 1.0,
+          "duration_ms": 39810
+        }
+      },
+      "answer_key": {
+        "correct": "B"
+      },
+      "explanation": {
+        "transcript": "For much of human history, people did not tell time by clocks but by tasks. A farmer might say that something took as long as boiling a pot of rice, or that work began when the cows were milked. Historians call this task orientation. With the spread of factories in the eighteenth and nineteenth centuries, employers needed large numbers of workers to start and stop together, so time became measured in hours and paid by the hour. Workers who were used to task time often resisted this change, and factories used bells, fines and clocks to enforce punctuality. Some researchers argue that our modern anxiety about wasting time is partly a legacy of this transition.",
+        "summary": "Correct: B.",
+        "distractors": {
+          "A": "Reverses the history: factories replaced task time with clock time.",
+          "C": "The lecture does not compare working hours.",
+          "D": "Clocks are not said to have been invented for farm tasks."
+        }
+      }
+    },
+    {
+      "id": "hcs-0002",
+      "type": "highlightCorrectSummary",
+      "version": 1,
+      "topic": "environmental science",
+      "difficulty_authored": 0.55,
+      "licence": "original",
+      "review_status": "automated-checks-only",
+      "content": {
+        "question": "Select the summary that best matches the recording.",
+        "options": {
+          "A": "Tree planting is ineffective against climate change and should be abandoned in favour of protecting grasslands.",
+          "B": "Fast-growing single species are the most efficient way to store carbon on any land.",
+          "C": "Tree planting can help, but poorly chosen sites and species can harm biodiversity, water or soil carbon, so protecting existing forests and restoring land with native species and local involvement is recommended.",
+          "D": "Local communities often damage newly planted forests, so planting should be managed by governments."
+        },
+        "audio": {
+          "uri": "asset:assets/audio/hcs-0002.mp3",
+          "synthetic": true,
+          "voice": "piper en-us-libritts-high (speaker 90)",
+          "speed": 1.05,
+          "duration_ms": 36571
+        }
+      },
+      "answer_key": {
+        "correct": "C"
+      },
+      "explanation": {
+        "transcript": "Planting trees is often promoted as a simple solution to climate change, and forests do store large amounts of carbon. But where and how trees are planted matters a great deal. Planting a single fast-growing species over a large area can reduce biodiversity and may use up scarce water. In grasslands and peat bogs, which already store carbon in their soils, planting trees can even release carbon. Researchers therefore recommend protecting existing forests first, restoring degraded land with a mix of native species, and involving local communities, who are more likely to look after trees that benefit them.",
+        "summary": "Correct: C.",
+        "distractors": {
+          "A": "The speaker says forests do store carbon; planting is not dismissed.",
+          "B": "Single-species planting is criticised.",
+          "D": "Communities are presented as helpful, not harmful."
+        }
+      }
+    },
+    {
+      "id": "hcs-0003",
+      "type": "highlightCorrectSummary",
+      "version": 1,
+      "topic": "education",
+      "difficulty_authored": 0.45,
+      "licence": "original",
+      "review_status": "automated-checks-only",
+      "content": {
+        "question": "Select the summary that best matches the recording.",
+        "options": {
+          "A": "Grades motivate students more than comments, so teachers should give grades first.",
+          "B": "Studies suggest comments without grades produce more improvement because grades encourage comparison, so some schools delay grades until students have used the feedback.",
+          "C": "Students prefer written comments, but grades are needed for comparison between classmates.",
+          "D": "Combining grades with comments is the most effective approach in every study."
+        },
+        "audio": {
+          "uri": "asset:assets/audio/hcs-0003.mp3",
+          "synthetic": true,
+          "voice": "piper en-us-libritts-high (speaker 144)",
+          "speed": 0.95,
+          "duration_ms": 36623
+        }
+      },
+      "answer_key": {
+        "correct": "B"
+      },
+      "explanation": {
+        "transcript": "When students receive both a grade and written comments on their work, many of them look only at the grade. Several classroom studies have found that comments alone lead to more improvement on the next task than a grade alone or a grade combined with comments. The explanation seems to be that a grade invites comparison with classmates, while comments direct attention to the work itself. Some schools now return comments first and reveal grades a few days later, after students have responded to the feedback.",
+        "summary": "Correct: B.",
+        "distractors": {
+          "A": "The studies found the opposite.",
+          "C": "Student preferences are not discussed.",
+          "D": "Grade plus comments did not outperform comments alone."
+        }
+      }
+    },
+    {
+      "id": "hcs-0004",
+      "type": "highlightCorrectSummary",
+      "version": 1,
+      "topic": "materials science",
+      "difficulty_authored": 0.6,
+      "licence": "original",
+      "review_status": "automated-checks-only",
+      "content": {
+        "question": "Select the summary that best matches the recording.",
+        "options": {
+          "A": "Cement emissions come mainly from burning fuel, which electric kilns will soon eliminate.",
+          "B": "Concrete production will decline because building codes now ban traditional cement.",
+          "C": "Captured carbon dioxide makes concrete weaker, so it cannot be used in buildings.",
+          "D": "Cement causes large emissions, partly from the chemistry of heating limestone; engineers are testing substitute materials and carbon injection, but cost and slow-changing building codes limit adoption."
+        },
+        "audio": {
+          "uri": "asset:assets/audio/hcs-0004.mp3",
+          "synthetic": true,
+          "voice": "piper en-us-libritts-high (speaker 260)",
+          "speed": 1.0,
+          "duration_ms": 33593
+        }
+      },
+      "answer_key": {
+        "correct": "D"
+      },
+      "explanation": {
+        "transcript": "Concrete is the most widely used building material on Earth, and making cement, its key ingredient, releases a large share of global carbon dioxide emissions. Much of this comes not from fuel but from the chemistry itself: heating limestone releases carbon dioxide. Engineers are pursuing several approaches. Some replace part of the cement with industrial by-products or certain clays. Others inject captured carbon dioxide into fresh concrete, where it becomes mineral. None of these methods is yet cheap enough to be used everywhere, and building codes are slow to accept new mixtures.",
+        "summary": "Correct: D.",
+        "distractors": {
+          "A": "Much of the emission comes from chemistry, not fuel; electric kilns are not mentioned.",
+          "B": "Codes are said to be slow to accept new mixtures, not to ban cement.",
+          "C": "Strength is not discussed."
+        }
+      }
+    },
+    {
+      "id": "hcs-0005",
+      "type": "highlightCorrectSummary",
+      "version": 1,
+      "topic": "media studies",
+      "difficulty_authored": 0.55,
+      "licence": "original",
+      "review_status": "automated-checks-only",
+      "content": {
+        "question": "Select the summary that best matches the recording.",
+        "options": {
+          "A": "Automated accounts are responsible for nearly all misinformation, so removing them would solve the problem.",
+          "B": "Accurate stories spread faster because people value reliable information.",
+          "C": "False stories often spread further, largely through ordinary users attracted by novelty, and prompting people to think about accuracy before sharing can reduce this.",
+          "D": "Researchers recommend banning surprising headlines on social media."
+        },
+        "audio": {
+          "uri": "asset:assets/audio/hcs-0005.mp3",
+          "synthetic": true,
+          "voice": "piper en-us-libritts-high (speaker 350)",
+          "speed": 1.05,
+          "duration_ms": 42161
+        }
+      },
+      "answer_key": {
+        "correct": "C"
+      },
+      "explanation": {
+        "transcript": "People often assume that misinformation spreads mainly because of automated accounts. Studies of social media sharing paint a more complicated picture. False stories frequently travel further and faster than accurate ones, and much of this spread is driven by ordinary users. One reason appears to be novelty: false stories are often more surprising, and surprising content is more likely to be shared. Researchers have found that simply asking people to consider whether a headline is accurate, before they share it, can reduce the sharing of false content. This kind of prompt is cheap to introduce and does not require anyone to decide what is true, which makes it attractive to platforms. However, its effects in experiments are modest, so researchers see it as one tool among several rather than a complete solution.",
+        "summary": "Correct: C.",
+        "distractors": {
+          "A": "The speaker says ordinary users drive much of the spread.",
+          "B": "False stories are said to travel further and faster.",
+          "D": "No ban is recommended; accuracy prompts are."
+        }
+      }
+    },
+    {
+      "id": "lmcs-0001",
+      "type": "listeningMultipleChoiceSingle",
+      "version": 1,
+      "topic": "zoology",
+      "difficulty_authored": 0.45,
+      "licence": "original",
+      "review_status": "automated-checks-only",
+      "content": {
+        "question": "What does the speaker find surprising about octopus intelligence?",
+        "options": {
+          "A": "It develops despite a short life, no parental teaching and neurons spread through the arms.",
+          "B": "It depends on learning from older octopuses.",
+          "C": "It is limited to recognising keepers.",
+          "D": "It comes from an unusually large central brain."
+        },
+        "audio": {
+          "uri": "asset:assets/audio/lmcs-0001.mp3",
+          "synthetic": true,
+          "voice": "piper en-us-libritts-high (speaker 24)",
+          "speed": 1.0,
+          "duration_ms": 36780
+        }
+      },
+      "answer_key": {
+        "correct": "A"
+      },
+      "explanation": {
+        "transcript": "Octopuses are remarkable problem solvers. In laboratories they have opened jars, escaped from tanks and learned to recognise individual keepers. What makes this surprising is their biology. Most of an octopus's neurons are located not in its brain but in its arms, which can respond to touch and taste with considerable independence. Octopuses also live only a year or two and receive no care from their parents, so almost everything they know must be learned quickly by themselves. In most animals, complex intelligence is associated with long lives and social learning, which makes the octopus a puzzle for biologists.",
+        "summary": "Correct: A.",
+        "distractors": {
+          "B": "They receive no care from parents and learn by themselves.",
+          "C": "They also open jars and escape tanks.",
+          "D": "Most neurons are in the arms, not the brain."
+        }
+      }
+    },
+    {
+      "id": "lmcs-0002",
+      "type": "listeningMultipleChoiceSingle",
+      "version": 1,
+      "topic": "economics",
+      "difficulty_authored": 0.5,
+      "licence": "original",
+      "review_status": "automated-checks-only",
+      "content": {
+        "question": "Why, according to the speaker, might a moderate minimum wage increase not reduce employment?",
+        "options": {
+          "A": "Employers usually pay more than the minimum anyway.",
+          "B": "Governments subsidise the extra cost for employers.",
+          "C": "Employers may have power to keep wages below competitive levels.",
+          "D": "Basic economic theory predicts higher employment."
+        },
+        "audio": {
+          "uri": "asset:assets/audio/lmcs-0002.mp3",
+          "synthetic": true,
+          "voice": "piper en-us-libritts-high (speaker 66)",
+          "speed": 1.05,
+          "duration_ms": 32391
+        }
+      },
+      "answer_key": {
+        "correct": "C"
+      },
+      "explanation": {
+        "transcript": "A minimum wage sets the lowest hourly pay that employers may legally offer. Basic economic theory predicts that raising it will reduce employment, because labour becomes more expensive. Yet many studies of moderate increases have found small or no effects on the number of jobs. One explanation is that, in many local labour markets, employers have some power to set wages below what workers would earn in a fully competitive market. In that situation, a modest minimum wage can raise pay without reducing employment.",
+        "summary": "Correct: C.",
+        "distractors": {
+          "A": "Not stated.",
+          "B": "Subsidies are not mentioned.",
+          "D": "Basic theory predicts lower employment."
+        }
+      }
+    },
+    {
+      "id": "lmcs-0003",
+      "type": "listeningMultipleChoiceSingle",
+      "version": 1,
+      "topic": "geology",
+      "difficulty_authored": 0.55,
+      "licence": "original",
+      "review_status": "automated-checks-only",
+      "content": {
+        "question": "What do early warning systems do, according to the speaker?",
+        "options": {
+          "A": "They predict the exact day of a future earthquake.",
+          "B": "They detect the first waves of a quake already under way and give a few seconds' warning.",
+          "C": "They calculate long-term probabilities for each region.",
+          "D": "They prevent strong shaking from reaching cities."
+        },
+        "audio": {
+          "uri": "asset:assets/audio/lmcs-0003.mp3",
+          "synthetic": true,
+          "voice": "piper en-us-libritts-high (speaker 133)",
+          "speed": 0.95,
+          "duration_ms": 31555
+        }
+      },
+      "answer_key": {
+        "correct": "B"
+      },
+      "explanation": {
+        "transcript": "Earthquake prediction, in the sense of naming the day and place of a future earthquake, is not currently possible. What seismologists can do is estimate probabilities: the chance that a region will experience strong shaking over the next few decades. Some countries also operate early warning systems. These detect the first, faster waves from an earthquake that has already started and send alerts seconds before the stronger shaking arrives, which can be enough to stop trains or allow people to take cover.",
+        "summary": "Correct: B.",
+        "distractors": {
+          "A": "The speaker says this is not currently possible.",
+          "C": "That describes probability estimates, a different activity.",
+          "D": "They warn; they do not prevent shaking."
+        }
+      }
+    },
+    {
+      "id": "lmcs-0004",
+      "type": "listeningMultipleChoiceSingle",
+      "version": 1,
+      "topic": "music",
+      "difficulty_authored": 0.5,
+      "licence": "original",
+      "review_status": "automated-checks-only",
+      "content": {
+        "question": "What does the research suggest about the pleasure of music?",
+        "options": {
+          "A": "It is unrelated to the brain's reward system.",
+          "B": "It occurs only after the loudest part of a piece.",
+          "C": "It is strongest with unfamiliar music.",
+          "D": "It partly comes from anticipating what will happen next."
+        },
+        "audio": {
+          "uri": "asset:assets/audio/lmcs-0004.mp3",
+          "synthetic": true,
+          "voice": "piper en-us-libritts-high (speaker 199)",
+          "speed": 1.0,
+          "duration_ms": 40097
+        }
+      },
+      "answer_key": {
+        "correct": "D"
+      },
+      "explanation": {
+        "transcript": "Why does some music give listeners a feeling of chills? Researchers who scanned the brains of volunteers listening to their favourite pieces found activity in reward areas that also respond to food. Interestingly, some of this activity occurred before the most moving moment, as listeners anticipated a change they expected. This suggests that part of the pleasure of music comes from predictions about what will happen next, and from the moment those predictions are confirmed or pleasantly surprised. Composers seem to understand this intuitively. They establish a pattern, delay its expected resolution, and then deliver it at the right moment. Listeners who know a style of music well are especially sensitive to these patterns, which may explain why the same piece can move one person deeply and leave another unaffected.",
+        "summary": "Correct: D.",
+        "distractors": {
+          "A": "Reward areas were active.",
+          "B": "Activity occurred before the most moving moment.",
+          "C": "Volunteers listened to favourite pieces."
+        }
+      }
+    },
+    {
+      "id": "lmcs-0005",
+      "type": "listeningMultipleChoiceSingle",
+      "version": 1,
+      "topic": "nutrition",
+      "difficulty_authored": 0.5,
+      "licence": "original",
+      "review_status": "automated-checks-only",
+      "content": {
+        "question": "Why do experts recommend comparing values per hundred grams?",
+        "options": {
+          "A": "Because they are standard across brands, unlike serving sizes.",
+          "B": "Because manufacturers are required to use realistic serving sizes.",
+          "C": "Because per-serving values exclude sugar.",
+          "D": "Because most people eat exactly one serving."
+        },
+        "audio": {
+          "uri": "asset:assets/audio/lmcs-0005.mp3",
+          "synthetic": true,
+          "voice": "piper en-us-libritts-high (speaker 275)",
+          "speed": 1.05,
+          "duration_ms": 41560
+        }
+      },
+      "answer_key": {
+        "correct": "A"
+      },
+      "explanation": {
+        "transcript": "Food labels in many countries now show the amount of sugar, fat and salt per serving. The difficulty is that serving sizes are chosen by manufacturers and are often smaller than the amount people actually eat. A packet of biscuits may list a serving as two biscuits, while most people eat four or five. For this reason, nutrition experts recommend comparing products using the values per hundred grams, which are standard across brands. This makes it easy to see, for example, that one breakfast cereal contains twice as much sugar as another, even if their packets suggest very different portions. Some countries also add simple colour codes to the front of packages, so that shoppers can make quick comparisons without reading the detailed table.",
+        "summary": "Correct: A.",
+        "distractors": {
+          "B": "Serving sizes are chosen by manufacturers and are often unrealistic.",
+          "C": "Per-serving values include sugar.",
+          "D": "The speaker says people eat more than a serving."
+        }
+      }
+    },
+    {
+      "id": "smw-0001",
+      "type": "selectMissingWord",
+      "version": 1,
+      "topic": "biology",
+      "difficulty_authored": 0.45,
+      "licence": "original",
+      "review_status": "automated-checks-only",
+      "content": {
+        "question": "Select the option that best completes the recording.",
+        "options": {
+          "A": "help",
+          "B": "water",
+          "C": "sunlight",
+          "D": "rain"
+        },
+        "audio": {
+          "uri": "asset:assets/audio/smw-0001.mp3",
+          "synthetic": true,
+          "voice": "piper en-us-libritts-high (speaker 15)",
+          "speed": 1.0,
+          "duration_ms": 20871
+        }
+      },
+      "answer_key": {
+        "correct": "A"
+      },
+      "explanation": {
+        "transcript": "Plants cannot move away from danger, so they have developed other defences. Some produce bitter chemicals that make their leaves unpleasant to eat. Others grow thorns or tough, waxy surfaces. Remarkably, when certain plants are attacked by insects, they release scents into the air that attract the predators of those insects. In effect, the plant is calling for help",
+        "summary": "The recording ends: \"…help\"."
+      }
+    },
+    {
+      "id": "smw-0002",
+      "type": "selectMissingWord",
+      "version": 1,
+      "topic": "history",
+      "difficulty_authored": 0.5,
+      "licence": "original",
+      "review_status": "automated-checks-only",
+      "content": {
+        "question": "Select the option that best completes the recording.",
+        "options": {
+          "A": "separately",
+          "B": "together",
+          "C": "overnight",
+          "D": "backwards"
+        },
+        "audio": {
+          "uri": "asset:assets/audio/smw-0002.mp3",
+          "synthetic": true,
+          "voice": "piper en-us-libritts-high (speaker 80)",
+          "speed": 1.05,
+          "duration_ms": 21472
+        }
+      },
+      "answer_key": {
+        "correct": "B"
+      },
+      "explanation": {
+        "transcript": "The printing press did not spread knowledge overnight. Early printed books were expensive, and most people could not read. Over the following century, however, the cost of books fell, schools multiplied and literacy slowly rose. The real revolution was therefore not a single invention but a long process in which technology, education and economics developed together",
+        "summary": "The recording ends: \"…together\"."
+      }
+    },
+    {
+      "id": "smw-0003",
+      "type": "selectMissingWord",
+      "version": 1,
+      "topic": "psychology",
+      "difficulty_authored": 0.55,
+      "licence": "original",
+      "review_status": "automated-checks-only",
+      "content": {
+        "question": "Select the option that best completes the recording.",
+        "options": {
+          "A": "slower",
+          "B": "impossible",
+          "C": "easier",
+          "D": "more expensive"
+        },
+        "audio": {
+          "uri": "asset:assets/audio/smw-0003.mp3",
+          "synthetic": true,
+          "voice": "piper en-us-libritts-high (speaker 160)",
+          "speed": 0.95,
+          "duration_ms": 21916
+        }
+      },
+      "answer_key": {
+        "correct": "C"
+      },
+      "explanation": {
+        "transcript": "When people are offered too many options, such as dozens of flavours of jam, they sometimes find it harder to choose and feel less satisfied with their decision. Later studies found that this effect is not universal; it depends on how well people know what they want. Still, for shoppers who are unsure, a smaller range can make choosing easier",
+        "summary": "The recording ends: \"…easier\"."
+      }
+    },
+    {
+      "id": "smw-0004",
+      "type": "selectMissingWord",
+      "version": 1,
+      "topic": "engineering",
+      "difficulty_authored": 0.5,
+      "licence": "original",
+      "review_status": "automated-checks-only",
+      "content": {
+        "question": "Select the option that best completes the recording.",
+        "options": {
+          "A": "carry more traffic",
+          "B": "move safely",
+          "C": "stay warm",
+          "D": "be repaired"
+        },
+        "audio": {
+          "uri": "asset:assets/audio/smw-0004.mp3",
+          "synthetic": true,
+          "voice": "piper en-us-libritts-high (speaker 240)",
+          "speed": 1.0,
+          "duration_ms": 21342
+        }
+      },
+      "answer_key": {
+        "correct": "B"
+      },
+      "explanation": {
+        "transcript": "Bridges expand on hot days and contract on cold ones. If this movement were prevented, the forces involved could crack the concrete or bend the steel. Engineers therefore build in small gaps, called expansion joints, which you can often feel as a bump when you drive across. Those bumps are not a defect; they allow the bridge to move safely",
+        "summary": "The recording ends: \"…move safely\"."
+      }
+    },
+    {
+      "id": "smw-0005",
+      "type": "selectMissingWord",
+      "version": 1,
+      "topic": "economics",
+      "difficulty_authored": 0.6,
+      "licence": "original",
+      "review_status": "automated-checks-only",
+      "content": {
+        "question": "Select the option that best completes the recording.",
+        "options": {
+          "A": "governments",
+          "B": "restaurants",
+          "C": "children",
+          "D": "competitors"
+        },
+        "audio": {
+          "uri": "asset:assets/audio/smw-0005.mp3",
+          "synthetic": true,
+          "voice": "piper en-us-libritts-high (speaker 330)",
+          "speed": 1.05,
+          "duration_ms": 21733
+        }
+      },
+      "answer_key": {
+        "correct": "A"
+      },
+      "explanation": {
+        "transcript": "Economists distinguish between goods that one person's use reduces for others, like a sandwich, and goods that many people can enjoy at once, like a public fireworks display or a lighthouse that guides every passing ship. With the second kind, people can benefit without paying, so private sellers struggle to make a profit. This is one reason why such goods are often provided by governments",
+        "summary": "The recording ends: \"…governments\"."
+      }
+    },
+    {
+      "id": "hiw-0001",
+      "type": "highlightIncorrectWords",
+      "version": 1,
+      "topic": "geography",
+      "difficulty_authored": 0.45,
+      "licence": "original",
+      "review_status": "automated-checks-only",
+      "content": {
+        "display_text": "Deserts are defined by low rainfall, not by sand. Antarctica, for example, receives so little precipitation that it is classed as the smallest desert on Earth, even though it is extremely cold. Many deserts also experience large temperature changes between day and night, because dry air and clear skies allow heat to escape quickly after sunset.",
+        "audio": {
+          "uri": "asset:assets/audio/hiw-0001.mp3",
+          "synthetic": true,
+          "voice": "piper en-us-libritts-high (speaker 28)",
+          "speed": 1.0,
+          "duration_ms": 20871
+        }
+      },
+      "answer_key": {
+        "errors": [
+          8,
+          22
+        ]
+      },
+      "explanation": {
+        "transcript": "Deserts are defined by low rainfall, not by heat. Antarctica, for example, receives so little precipitation that it is classed as the largest desert on Earth, even though it is extremely cold. Many deserts also experience large temperature changes between day and night, because dry air and clear skies allow heat to escape quickly after sunset.",
+        "corrections": {
+          "8": "sand. → heat.",
+          "22": "smallest → largest"
+        }
+      }
+    },
+    {
+      "id": "hiw-0002",
+      "type": "highlightIncorrectWords",
+      "version": 1,
+      "topic": "medicine",
+      "difficulty_authored": 0.5,
+      "licence": "original",
+      "review_status": "automated-checks-only",
+      "content": {
+        "display_text": "Vaccines train the immune system to remember a particular threat. Most contain a weakened or harmless part of a virus, which prompts the body to produce hormones without causing mild illness. After vaccination, memory cells remain in the body for months or years, so the immune system can respond quickly if it meets the real infection later.",
+        "audio": {
+          "uri": "asset:assets/audio/hiw-0002.mp3",
+          "synthetic": true,
+          "voice": "piper en-us-libritts-high (speaker 95)",
+          "speed": 1.05,
+          "duration_ms": 20009
+        }
+      },
+      "answer_key": {
+        "errors": [
+          6,
+          26,
+          29
+        ]
+      },
+      "explanation": {
+        "transcript": "Vaccines train the immune system to recognise a particular threat. Most contain a weakened or harmless part of a virus, which prompts the body to produce antibodies without causing serious illness. After vaccination, memory cells remain in the body for months or years, so the immune system can respond quickly if it meets the real infection later.",
+        "corrections": {
+          "6": "remember → recognise",
+          "26": "hormones → antibodies",
+          "29": "mild → serious"
+        }
+      }
+    },
+    {
+      "id": "hiw-0003",
+      "type": "highlightIncorrectWords",
+      "version": 1,
+      "topic": "sociology",
+      "difficulty_authored": 0.5,
+      "licence": "original",
+      "review_status": "automated-checks-only",
+      "content": {
+        "display_text": "Cities have grown slowly over the past century. More than half of the world's population now lives in urban areas, and that share is expected to fall further, especially in Africa and Asia. This growth creates opportunities for jobs and education, but it also puts pressure on housing, transport and clean water, particularly where planning has not kept pace.",
+        "audio": {
+          "uri": "asset:assets/audio/hiw-0003.mp3",
+          "synthetic": true,
+          "voice": "piper en-us-libritts-high (speaker 170)",
+          "speed": 0.95,
+          "duration_ms": 27062
+        }
+      },
+      "answer_key": {
+        "errors": [
+          3,
+          26
+        ]
+      },
+      "explanation": {
+        "transcript": "Cities have grown rapidly over the past century. More than half of the world's population now lives in urban areas, and that share is expected to rise further, especially in Africa and Asia. This growth creates opportunities for jobs and education, but it also puts pressure on housing, transport and clean water, particularly where planning has not kept pace.",
+        "corrections": {
+          "3": "slowly → rapidly",
+          "26": "fall → rise"
+        }
+      }
+    },
+    {
+      "id": "hiw-0004",
+      "type": "highlightIncorrectWords",
+      "version": 1,
+      "topic": "physics",
+      "difficulty_authored": 0.55,
+      "licence": "original",
+      "review_status": "automated-checks-only",
+      "content": {
+        "display_text": "Sound travels slower in water than in air, because the molecules are closer together and pass vibrations along more quickly. Dolphins use this property to communicate across very short distances. Scientists also use underwater sound to map the sea floor, sending pulses downward and measuring how long the echoes take to return to the ship.",
+        "audio": {
+          "uri": "asset:assets/audio/hiw-0004.mp3",
+          "synthetic": true,
+          "voice": "piper en-us-libritts-high (speaker 250)",
+          "speed": 1.0,
+          "duration_ms": 21498
+        }
+      },
+      "answer_key": {
+        "errors": [
+          2,
+          20,
+          28
+        ]
+      },
+      "explanation": {
+        "transcript": "Sound travels faster in water than in air, because the molecules are closer together and pass vibrations along more quickly. Whales use this property to communicate across very large distances. Scientists also use underwater sound to map the sea floor, sending pulses downward and measuring how long the echoes take to return to the ship.",
+        "corrections": {
+          "2": "slower → faster",
+          "20": "Dolphins → Whales",
+          "28": "short → large"
+        }
+      }
+    },
+    {
+      "id": "hiw-0005",
+      "type": "highlightIncorrectWords",
+      "version": 1,
+      "topic": "business",
+      "difficulty_authored": 0.5,
+      "licence": "original",
+      "review_status": "automated-checks-only",
+      "content": {
+        "display_text": "Many start-ups fail within their first ten years. Common reasons include running out of staff, misjudging demand and building a product before checking whether customers actually want it. Founders are often advised to test a simple version of their idea with real users first, and to keep costs low until there is clear evidence that people will pay.",
+        "audio": {
+          "uri": "asset:assets/audio/hiw-0005.mp3",
+          "synthetic": true,
+          "voice": "piper en-us-libritts-high (speaker 360)",
+          "speed": 1.05,
+          "duration_ms": 16613
+        }
+      },
+      "answer_key": {
+        "errors": [
+          6,
+          14
+        ]
+      },
+      "explanation": {
+        "transcript": "Many start-ups fail within their first five years. Common reasons include running out of money, misjudging demand and building a product before checking whether customers actually want it. Founders are often advised to test a simple version of their idea with real users first, and to keep costs low until there is clear evidence that people will pay.",
+        "corrections": {
+          "6": "ten → five",
+          "14": "staff, → money,"
+        }
+      }
+    },
+    {
+      "id": "wfd-0001",
+      "type": "writeFromDictation",
+      "version": 1,
+      "topic": "campus",
+      "difficulty_authored": 0.4,
+      "licence": "original",
+      "review_status": "automated-checks-only",
+      "content": {
+        "audio": {
+          "uri": "asset:assets/audio/wfd-0001.mp3",
+          "synthetic": true,
+          "voice": "piper en-us-libritts-high (speaker 45)",
+          "speed": 1.0,
+          "duration_ms": 4153
+        }
+      },
+      "answer_key": {
+        "reference": "The library will extend its opening hours during the examination period."
+      },
+      "explanation": {
+        "transcript": "The library will extend its opening hours during the examination period.",
+        "summary": "The library will extend its opening hours during the examination period."
+      }
+    },
+    {
+      "id": "wfd-0002",
+      "type": "writeFromDictation",
+      "version": 1,
+      "topic": "science",
+      "difficulty_authored": 0.5,
+      "licence": "original",
+      "review_status": "automated-checks-only",
+      "content": {
+        "audio": {
+          "uri": "asset:assets/audio/wfd-0002.mp3",
+          "synthetic": true,
+          "voice": "piper en-us-libritts-high (speaker 110)",
+          "speed": 1.05,
+          "duration_ms": 3134
+        }
+      },
+      "answer_key": {
+        "reference": "Researchers compared the results of several independent studies."
+      },
+      "explanation": {
+        "transcript": "Researchers compared the results of several independent studies.",
+        "summary": "Researchers compared the results of several independent studies."
+      }
+    },
+    {
+      "id": "wfd-0003",
+      "type": "writeFromDictation",
+      "version": 1,
+      "topic": "economics",
+      "difficulty_authored": 0.5,
+      "licence": "original",
+      "review_status": "automated-checks-only",
+      "content": {
+        "audio": {
+          "uri": "asset:assets/audio/wfd-0003.mp3",
+          "synthetic": true,
+          "voice": "piper en-us-libritts-high (speaker 190)",
+          "speed": 0.95,
+          "duration_ms": 3474
+        }
+      },
+      "answer_key": {
+        "reference": "Rising interest rates usually reduce demand for new housing."
+      },
+      "explanation": {
+        "transcript": "Rising interest rates usually reduce demand for new housing.",
+        "summary": "Rising interest rates usually reduce demand for new housing."
+      }
+    },
+    {
+      "id": "wfd-0004",
+      "type": "writeFromDictation",
+      "version": 1,
+      "topic": "campus",
+      "difficulty_authored": 0.45,
+      "licence": "original",
+      "review_status": "automated-checks-only",
+      "content": {
+        "audio": {
+          "uri": "asset:assets/audio/wfd-0004.mp3",
+          "synthetic": true,
+          "voice": "piper en-us-libritts-high (speaker 290)",
+          "speed": 0.9,
+          "duration_ms": 3422
+        }
+      },
+      "answer_key": {
+        "reference": "Students must submit their assignments through the online portal."
+      },
+      "explanation": {
+        "transcript": "Students must submit their assignments through the online portal.",
+        "summary": "Students must submit their assignments through the online portal."
+      }
+    },
+    {
+      "id": "wfd-0005",
+      "type": "writeFromDictation",
+      "version": 1,
+      "topic": "environment",
+      "difficulty_authored": 0.55,
+      "licence": "original",
+      "review_status": "automated-checks-only",
+      "content": {
+        "audio": {
+          "uri": "asset:assets/audio/wfd-0005.mp3",
+          "synthetic": true,
+          "voice": "piper en-us-libritts-high (speaker 380)",
+          "speed": 0.9,
+          "duration_ms": 3317
+        }
+      },
+      "answer_key": {
+        "reference": "Renewable energy has become cheaper than many traditional sources."
+      },
+      "explanation": {
+        "transcript": "Renewable energy has become cheaper than many traditional sources.",
+        "summary": "Renewable energy has become cheaper than many traditional sources."
+      }
+    }
+  ]
+}

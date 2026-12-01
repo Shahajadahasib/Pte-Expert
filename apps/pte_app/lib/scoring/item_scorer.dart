@@ -8,9 +8,13 @@ import '../content/item.dart';
 /// deterministic Form check here. Content, grammar and vocabulary need the
 /// server-side writing pipeline (Phase 6).
 class LocalScore {
-  const LocalScore({this.objective, this.form});
+  const LocalScore({this.objective, this.form, this.orderSensitive});
   final ObjectiveScore? objective;
   final FormResult? form;
+
+  /// Write from Dictation only: the order-sensitive result, shown next to
+  /// the order-insensitive [objective] (D-08; our assumption, not Pearson's).
+  final ObjectiveScore? orderSensitive;
 }
 
 /// Scores a response with the published rules in `pte_core`.
@@ -20,7 +24,8 @@ class LocalScore {
 /// - multiple choice: `{'selected': ['A','C']}`
 /// - re-order: `{'order': ['P1','P2',...]}`
 /// - blanks: `{'blanks': ['word', null, ...]}`
-/// - writing: `{'text': '...'}`
+/// - writing / dictation: `{'text': '...'}`
+/// - highlight incorrect words: `{'highlighted': [3, 17]}` (word indices)
 ///
 /// Throws [StateError] if the item has no answer key (Exam Mode payload).
 /// Exam scoring is the server's job.
@@ -90,10 +95,40 @@ LocalScore scoreLocally(Item item, Map<String, Object?> response) {
           keys: keys,
         ),
       );
+    case TaskType.highlightIncorrectWords:
+      return LocalScore(
+        objective: scoreHighlightIncorrectWords(
+          highlighted: ((response['highlighted'] as List?) ?? const [])
+              .cast<int>()
+              .toSet(),
+          errorIndices: (key['errors'] as List).cast<int>().toSet(),
+        ),
+      );
+    case TaskType.writeFromDictation:
+      final text = response['text'] as String? ?? '';
+      final reference = key['reference'] as String;
+      final variants = _variants(key);
+      return LocalScore(
+        objective: scoreWriteFromDictation(
+          response: text,
+          reference: reference,
+          acceptedVariants: variants,
+        ),
+        orderSensitive: scoreWriteFromDictationOrdered(
+          response: text,
+          reference: reference,
+          acceptedVariants: variants,
+        ),
+      );
     default:
       throw UnsupportedError('Local scoring for ${item.type} is not available');
   }
 }
+
+Map<String, Set<String>> _variants(Map<String, Object?> key) => {
+  for (final e in ((key['variants'] as Map?) ?? const {}).entries)
+    e.key as String: (e.value as List).cast<String>().toSet(),
+};
 
 List<Set<String>> _blankKeys(Map<String, Object?> key) => [
   for (final b in key['blanks'] as List) (b as List).cast<String>().toSet(),

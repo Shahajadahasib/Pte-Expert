@@ -43,11 +43,13 @@ class ChoiceView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SelectableText(
-          item.passage,
-          style: Theme.of(context).textTheme.bodyLarge,
-        ),
-        const SizedBox(height: 16),
+        if (item.passage.isNotEmpty) ...[
+          SelectableText(
+            item.passage,
+            style: Theme.of(context).textTheme.bodyLarge,
+          ),
+          const SizedBox(height: 16),
+        ],
         Text(item.question, style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 8),
         for (final e in item.options.entries)

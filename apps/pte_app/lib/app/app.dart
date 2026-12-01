@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../audio/audio_service.dart';
 import '../config/build_config.dart';
 import '../content/api_content_repository.dart';
 import '../content/content_repository.dart';
@@ -20,7 +21,9 @@ class AppServices {
     required this.examStore,
     DateTime Function()? clock,
     ExamGateway? examGateway,
-  }) : clock = clock ?? DateTime.now {
+    AudioService? audio,
+  }) : clock = clock ?? DateTime.now,
+       audio = audio ?? AudioService.unavailable() {
     this.examGateway =
         examGateway ??
         LocalExamGateway(content: content, store: examStore, clock: this.clock);
@@ -32,6 +35,9 @@ class AppServices {
 
   /// Injected clock so exam timing can be tested.
   final DateTime Function() clock;
+
+  /// Prompt audio (listening tasks). Tests inject a fake backend.
+  final AudioService audio;
 
   /// Where exams run: on the device, or on the server (authoritative).
   late final ExamGateway examGateway;
@@ -47,6 +53,7 @@ class AppServices {
       allowPersonal: allowPersonal,
     );
     final api = config.apiUrl;
+    final audio = await AudioService.platform();
     Future<String> token() async => config.devToken;
     return AppServices(
       settings: AppSettings(prefs),
@@ -54,6 +61,7 @@ class AppServices {
           ? AssetContentRepository()
           : ApiContentRepository(baseUrl: api, token: token),
       examStore: ExamStore(prefs),
+      audio: audio,
       examGateway: api == null
           ? null
           : ApiExamGateway(

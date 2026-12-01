@@ -136,6 +136,9 @@ class ApiExamGateway implements ExamGateway {
 
   @override
   Future<ExamReport> report(String attemptId) async {
+    // D-19 (Review 2): finalisation is an explicit, idempotent write; the
+    // report itself is a read-only GET.
+    await _call('POST', '/v1/exam-attempts/$attemptId/finalize');
     final j =
         await _call('GET', '/v1/exam-attempts/$attemptId/report')
             as Map<String, dynamic>;

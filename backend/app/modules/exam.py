@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import uuid
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from fastapi import APIRouter, Depends, Header, HTTPException
 from sqlalchemy import select
@@ -11,6 +11,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from ..auth import Principal, get_principal, require_roles, utcnow
+from ..config import Settings, get_settings
 from ..db import get_db
 from ..models import ExamAttempt, Item, ItemResponse, ItemScore, ItemVersion, TestForm, TestFormItem
 from ..scoring.dispatch import (
@@ -90,6 +91,7 @@ def _engine(a: ExamAttempt, slots: list[TestFormItem], form: TestForm) -> Engine
             int(k): datetime.fromisoformat(v) for k, v in (a.item_deadlines or {}).items()
         },
         submitted=a.status != "in_progress",
+        grace=timedelta(seconds=a.submit_grace_seconds),
     )
 
 
@@ -106,11 +108,12 @@ def _save(db: Session, a: ExamAttempt, e: EngineState, now: datetime) -> None:
         _finalize(db, a)
 
 
-def _load(db: Session, attempt_id: uuid.UUID, p: Principal):
-    # Row lock (SELECT ... FOR UPDATE) for the rest of the transaction: every
-    # request may advance time-based state or finalise the attempt, so
-    # concurrent requests on one attempt are serialised (Review 1, R3).
-    a = db.get(ExamAttempt, attempt_id, with_for_update=True)
+def _load(db: Session, attempt_id: uuid.UUID, p: Principal, *, lock: bool = True):
+    # Mutating requests take a row lock (SELECT ... FOR UPDATE) for the rest
+    # of the transaction, so concurrent writes on one attempt are serialised
+    # (Review 1, R3). Read-only GETs (D-19, Review 2) take no lock and never
+    # write.
+    a = db.get(ExamAttempt, attempt_id, with_for_update=lock)
     # Same 404 for missing and foreign attempts (no existence leak).
     if a is None or a.user_id != p.user_id:
         raise HTTPException(404, "not found")
@@ -128,9 +131,13 @@ def _view(db: Session, a: ExamAttempt, slots, e: EngineState, now: datetime) -> 
         current = ExamItemOut(
             seq=slot.seq, task_type=item.task_type, section=slot.section, content=iv.content
         )
+    # D-19: a GET never persists anything. If the deadlines have passed but no
+    # write has finalised the attempt yet, it is reported as "ended"; the
+    # client then calls POST /finalize.
+    status = "ended" if e.submitted and a.status == "in_progress" else a.status
     return AttemptOut(
         id=a.id,
-        status=a.status,
+        status=status,
         total_items=len(slots),
         current=current,
         remaining_seconds=int(e.remaining(now).total_seconds()),
@@ -139,6 +146,7 @@ def _view(db: Session, a: ExamAttempt, slots, e: EngineState, now: datetime) -> 
             None if (ir := e.item_remaining(now)) is None else int(ir.total_seconds())
         ),
         server_time=now,
+        submit_grace_seconds=a.submit_grace_seconds,
     )
 
 
@@ -170,7 +178,8 @@ def active_attempt(
     db: Session = Depends(get_db),
     now: datetime = Depends(utcnow),
 ) -> AttemptOut | None:
-    """The student's newest in-progress attempt, if any (used to resume)."""
+    """The student's newest unfinalised attempt, if any (used to resume).
+    Read-only: an attempt whose time is up is returned as "ended"."""
     a = db.scalar(
         select(ExamAttempt)
         .where(ExamAttempt.user_id == p.user_id, ExamAttempt.status == "in_progress")
@@ -188,16 +197,21 @@ def start(
     p: Principal = Depends(get_principal),
     db: Session = Depends(get_db),
     now: datetime = Depends(utcnow),
+    settings: Settings = Depends(get_settings),
 ) -> AttemptOut:
     form = db.get(TestForm, test_form_id)
     if form is None:
         raise HTTPException(404, "not found")
     slots = _slots(db, form.id)
-    a = ExamAttempt(user_id=p.user_id, test_form_id=form.id, started_at=now)
+    grace = settings.exam_submit_grace_seconds
+    a = ExamAttempt(
+        user_id=p.user_id, test_form_id=form.id, started_at=now, submit_grace_seconds=grace
+    )
     e = EngineState(
         sections=[s.section for s in slots],
         section_seconds=form.section_seconds,
         item_seconds=[s.item_seconds for s in slots],
+        grace=timedelta(seconds=grace),
     )
     e.start(now)
     _save(db, a, e, now)
@@ -213,11 +227,32 @@ def resume(
     db: Session = Depends(get_db),
     now: datetime = Depends(utcnow),
 ) -> AttemptOut:
+    """Current state. Read-only (D-19): deadlines are applied in memory only."""
+    a, form, slots = _load(db, attempt_id, p, lock=False)
+    e = _engine(a, slots, form)
+    e.enforce_deadlines(now)
+    return _view(db, a, slots, e, now)
+
+
+@attempts.post("/{attempt_id}/finalize")
+def finalize(
+    attempt_id: uuid.UUID,
+    p: Principal = Depends(get_principal),
+    db: Session = Depends(get_db),
+    now: datetime = Depends(utcnow),
+) -> AttemptOut:
+    """Explicit finalisation of an attempt whose time is up (D-19, Review 2).
+
+    Idempotent: an already-finalised attempt is returned unchanged; scoring
+    runs once (row lock + status guard + unique score constraint). It never
+    ends a running attempt early: that is POST /finish."""
     a, form, slots = _load(db, attempt_id, p)
     e = _engine(a, slots, form)
-    if e.enforce_deadlines(now):
-        _save(db, a, e, now)
-        db.commit()
+    e.enforce_deadlines(now)
+    if not e.submitted:
+        raise HTTPException(409, "attempt still in progress")
+    _save(db, a, e, now)
+    db.commit()
     return _view(db, a, slots, e, now)
 
 
@@ -302,14 +337,15 @@ def report(
     db: Session = Depends(get_db),
     now: datetime = Depends(utcnow),
 ) -> dict:
-    a, form, slots = _load(db, attempt_id, p)
-    e = _engine(a, slots, form)
-    if e.enforce_deadlines(now):
-        _save(db, a, e, now)
-        db.commit()
-    if a.status == "in_progress":
+    """Read-only (D-19): never scores or persists. Available once the
+    attempt is finalised (by the last answer, POST /finish or POST /finalize)."""
+    a, form, slots = _load(db, attempt_id, p, lock=False)
+    if a.status != "scored":
+        e = _engine(a, slots, form)
+        e.enforce_deadlines(now)
+        if e.submitted:
+            raise HTTPException(409, "attempt has ended but is not finalised: POST /finalize")
         raise HTTPException(409, "attempt still in progress")
-    # Read-only from here: scores were written when the attempt was finalised.
     rows = []
     for slot in slots:
         iv = db.get(ItemVersion, slot.item_version_id)

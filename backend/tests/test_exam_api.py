@@ -150,9 +150,14 @@ def test_forms_listing_and_active_attempt(client, clock, form_id):
     act = client.get("/v1/exam-attempts/active", headers=STUDENT).json()
     assert act["id"] == a["id"] and act["current"]["seq"] == 0
     assert client.get("/v1/exam-attempts/active", headers=OTHER_STUDENT).json() is None
-    clock.advance(hours=3)  # everything expires -> no longer active
+    clock.advance(hours=3)  # everything expires
+    # D-19 (Review 2): GET is read-only, so the attempt shows as "ended" until
+    # it is explicitly finalised; it is then no longer active.
     act = client.get("/v1/exam-attempts/active", headers=STUDENT).json()
-    assert act["status"] == "scored"
+    assert act["status"] == "ended" and act["current"] is None
+    assert client.get("/v1/exam-attempts/active", headers=STUDENT).json()["status"] == "ended"
+    fin = client.post(f"/v1/exam-attempts/{a['id']}/finalize", headers=STUDENT)
+    assert fin.json()["status"] == "scored"
     assert client.get("/v1/exam-attempts/active", headers=STUDENT).json() is None
 
 
@@ -192,10 +197,17 @@ def test_scoring_happens_at_submission_not_on_report_read(client, form_id):
     assert _score_rows(a["id"]) == 3  # reading twice adds nothing
 
 
-def test_expiry_detected_on_read_finalises_once(client, clock, form_id):
+def test_expired_attempt_is_finalised_explicitly_once(client, clock, form_id):
+    """D-19 (Review 2): reading never finalises; POST /finalize does, once."""
     a = start(client, form_id)
     answer(client, a["id"], 0, {"text": "A summary sentence about scooters."}, "k0")
     clock.advance(hours=3)
+    r = client.get(f"/v1/exam-attempts/{a['id']}/report", headers=STUDENT)
+    assert r.status_code == 409 and "finalize" in r.json()["detail"]
+    assert _score_rows(a["id"]) == 0  # the read wrote nothing
+    for _ in range(2):
+        fin = client.post(f"/v1/exam-attempts/{a['id']}/finalize", headers=STUDENT)
+        assert fin.status_code == 200 and fin.json()["status"] == "scored"
     rep = client.get(f"/v1/exam-attempts/{a['id']}/report", headers=STUDENT).json()
     assert rep["status"] == "scored"
     assert [r["scoring_status"] for r in rep["items"]] == ["form_only", "unanswered", "unanswered"]

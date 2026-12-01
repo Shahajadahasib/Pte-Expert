@@ -33,6 +33,9 @@ void main() {
               seconds: e.value as int,
             ),
         },
+        grace: Duration(
+          seconds: (sc['grace_seconds'] ?? v['grace_seconds']) as int,
+        ),
       );
       for (final step in (sc['steps'] as List).cast<Map<String, dynamic>>()) {
         final now = t0.add(Duration(seconds: step['at'] as int));

@@ -83,4 +83,38 @@ void main() {
       expect('$e', isNot(contains(secret)));
     }
   });
+
+  test('D-19: report finalises explicitly (POST) before the read-only GET',
+      () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final calls = <String>[];
+    final client = MockClient((req) async {
+      calls.add('${req.method} ${req.url.path}');
+      if (req.method == 'POST') {
+        return http.Response(
+          '{"id":"a1","status":"scored","total_items":0,"current":null,'
+          '"remaining_seconds":0,"section_remaining_seconds":0,'
+          '"item_remaining_seconds":null,"server_time":"2026-01-01T00:00:00Z"}',
+          200,
+        );
+      }
+      return http.Response(
+        '{"attempt_id":"a1","status":"scored","items":[],"notice":"n"}',
+        200,
+      );
+    });
+    final gw = ApiExamGateway(
+      baseUrl: Uri.parse('https://api.example.test'),
+      token: () async => secret,
+      prefs: prefs,
+      clock: DateTime.now,
+      client: client,
+    );
+    await gw.report('a1');
+    expect(calls, [
+      'POST /v1/exam-attempts/a1/finalize',
+      'GET /v1/exam-attempts/a1/report',
+    ]);
+  });
 }

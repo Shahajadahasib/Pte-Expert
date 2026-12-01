@@ -46,14 +46,16 @@ def score_rows(attempt_id) -> int:
 
 
 # ---------------------------------------------------------------- R3
-def test_r3_concurrent_reads_finalise_exactly_once(client, clock, form_id):
+def test_r3_concurrent_finalize_scores_exactly_once(client, clock, form_id):
+    # Since Review 2 (D-19) finalisation is the explicit POST /finalize; the
+    # concurrency guarantee is now tested on that operation.
     a = start(client, form_id)
     answer(client, a["id"], 0, {"text": "A summary sentence about scooters."}, "k0")
     answer(client, a["id"], 1, {"order": ["P1", "P2", "P3"]}, "k1")
     clock.advance(hours=3)  # expired; nobody has observed it yet
-    url = f"/v1/exam-attempts/{a['id']}/report"
+    url = f"/v1/exam-attempts/{a['id']}/finalize"
     with ThreadPoolExecutor(max_workers=8) as pool:
-        results = list(pool.map(lambda _: client.get(url, headers=STUDENT), range(8)))
+        results = list(pool.map(lambda _: client.post(url, headers=STUDENT), range(8)))
     assert {r.status_code for r in results} == {200}
     assert {r.json()["status"] for r in results} == {"scored"}
     assert score_rows(a["id"]) == 2  # two answers, each scored once

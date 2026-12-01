@@ -171,6 +171,7 @@ class FakeGateway implements ExamGateway {
   final List<Item> items;
   int seq = 0;
   int submitCalls = 0;
+  int refreshCalls = 0;
   Completer<void>? hold; // when set, submit waits for it
   bool offline = false;
   final submitted = <int, Map<String, Object?>>{};
@@ -203,6 +204,7 @@ class FakeGateway implements ExamGateway {
 
   @override
   Future<ExamView> refresh(String id) async {
+    refreshCalls++;
     if (offline) throw Exception('offline');
     return view();
   }

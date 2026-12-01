@@ -169,6 +169,9 @@ class ExamAttempt(Base):
     current_seq: Mapped[int] = mapped_column(Integer, default=0)
     section_deadlines: Mapped[dict] = mapped_column(Json, default=dict)
     item_deadlines: Mapped[dict] = mapped_column(Json, default=dict)
+    # D-18: snapshot of the server's submit grace when the attempt started,
+    # so a configuration change never alters a running attempt.
+    submit_grace_seconds: Mapped[int] = mapped_column(Integer, default=5, server_default="5")
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     submitted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 

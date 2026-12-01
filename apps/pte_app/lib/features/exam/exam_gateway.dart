@@ -40,8 +40,13 @@ class ExamView {
   /// server round trips.
   final DateTime observedAt;
 
+  /// If the device clock moves backwards, elapsed time is taken as zero so
+  /// the countdown can never grow (Review 2, D-18: clock manipulation). The
+  /// server ignores client time entirely.
   Duration remainingAt(DateTime now) {
-    final left = sectionRemaining - now.difference(observedAt);
+    var elapsed = now.difference(observedAt);
+    if (elapsed.isNegative) elapsed = Duration.zero;
+    final left = sectionRemaining - elapsed;
     return left.isNegative ? Duration.zero : left;
   }
 }

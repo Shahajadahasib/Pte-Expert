@@ -100,6 +100,8 @@ class AttemptOut(BaseModel):
     section_remaining_seconds: int
     item_remaining_seconds: int | None  # null when the item has no own timer
     server_time: datetime
+    # D-18: network-tolerance window after a deadline (0 = strict mode).
+    submit_grace_seconds: int = 5
 
 
 class ConsentIn(BaseModel):

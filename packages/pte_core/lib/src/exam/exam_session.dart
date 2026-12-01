@@ -225,7 +225,11 @@ class ExamSession {
       throw ExamRuleViolation('expected seq ${c.seq}, got $seq');
     }
     responses[seq] = Map.unmodifiable(response);
-    _moveTo(currentIndex + 1, now);
+    // An answer accepted inside the grace window must not give the next item
+    // extra time: it starts at the earlier of now and the passed deadline
+    // (Review 2, D-18).
+    final closes = currentClosesAt()!;
+    _moveTo(currentIndex + 1, closes.isBefore(now) ? closes : now);
   }
 
   /// Ends the attempt now (candidate chose to finish). Unanswered items stay
@@ -257,6 +261,7 @@ class ExamSession {
         },
         'currentIndex': currentIndex,
         'status': status.name,
+        'graceMs': grace.inMilliseconds,
         'responses': {for (final e in responses.entries) '${e.key}': e.value},
       };
 
@@ -285,6 +290,10 @@ class ExamSession {
         },
         currentIndex: j['currentIndex'] as int,
         status: ExamStatus.values.byName(j['status'] as String),
+        // Older saves have no grace: they used the default.
+        grace: j['graceMs'] == null
+            ? submitGrace
+            : Duration(milliseconds: j['graceMs'] as int),
         responses: {
           for (final e in (j['responses'] as Map).entries)
             int.parse(e.key as String):

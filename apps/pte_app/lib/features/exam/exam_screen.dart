@@ -36,7 +36,18 @@ class _ExamScreenState extends State<ExamScreen> with WidgetsBindingObserver {
 
   /// True once the current question's local countdown reached zero. The
   /// answer is frozen from then on (Review 1, R2).
-  bool get _expiredLocally => _view.remainingAt(_svc.clock()) == Duration.zero;
+  bool get _expiredLocally => _remaining() == Duration.zero;
+
+  /// Lowest countdown shown for the current server view. Between server
+  /// responses the countdown can only go down, even if the device clock is
+  /// moved backwards (Review 2, D-18). A new server view resets it.
+  Duration? _lowest;
+
+  Duration _remaining() {
+    final r = _view.remainingAt(_svc.clock());
+    final low = _lowest;
+    return _lowest = (low != null && low < r) ? low : r;
+  }
 
   /// Input and navigation are locked while submitting, after expiry, or
   /// while leaving the exam.
@@ -78,6 +89,7 @@ class _ExamScreenState extends State<ExamScreen> with WidgetsBindingObserver {
   void _apply(ExamView next) {
     final moved = next.currentSeq != _view.currentSeq;
     _view = next;
+    _lowest = null;
     if (moved) {
       _svc.examStore.clearDraft();
       _loadDraft();
@@ -99,7 +111,13 @@ class _ExamScreenState extends State<ExamScreen> with WidgetsBindingObserver {
 
   Future<void> _tick() async {
     if (!mounted || _busy || _submitting) return;
-    if (_view.remainingAt(_svc.clock()) == Duration.zero) {
+    if (_svc.clock().isBefore(_view.observedAt)) {
+      // The device clock moved backwards: re-sync with the server instead of
+      // trusting the local countdown.
+      await _refresh();
+      return;
+    }
+    if (_remaining() == Duration.zero) {
       _closeStaleDialog();
       await _autoSubmitDraft();
       await _refresh();
@@ -162,7 +180,8 @@ class _ExamScreenState extends State<ExamScreen> with WidgetsBindingObserver {
     } on Object {
       // Offline: keep showing the last state; the timer keeps running and the
       // server will enforce deadlines when we reconnect.
-      if (mounted) setState(() => _networkError = 'Reconnecting…');
+      // Keep a more specific message (e.g. "answer saved") if one is shown.
+      if (mounted) setState(() => _networkError ??= 'Reconnecting…');
     } finally {
       _busy = false;
     }
@@ -220,7 +239,7 @@ class _ExamScreenState extends State<ExamScreen> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final seq = _view.currentSeq;
     final item = _view.currentItem;
-    final remaining = _view.remainingAt(_svc.clock());
+    final remaining = _remaining();
     return PopScope(
       canPop: false, // there is no "back" in the exam
       child: Scaffold(

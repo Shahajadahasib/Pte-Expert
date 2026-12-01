@@ -1,307 +1,397 @@
 {
- "_comment": "Shared exam-timing vectors (Phase 1.5). Run by pte_core ExamSession and the backend EngineState. 'at' = seconds since start; grace_seconds = our network tolerance (not a Pearson rule). item_remaining null = item has no question timer.",
- "version": "timing-1.0.0",
- "grace_seconds": 5,
- "scenarios": [
-  {
-   "name": "SWT closes at its 10-minute question timer (plus grace)",
-   "slots": [
-    "summarizeWrittenText",
-    "summarizeWrittenText",
-    "readingMultipleChoiceSingle"
-   ],
-   "section_seconds": {
-    "speakingWriting": 3600,
-    "reading": 1800
-   },
-   "steps": [
+  "_comment": "Shared exam-timing vectors (Phase 1.5). Run by pte_core ExamSession and the backend EngineState. 'at' = seconds since start; grace_seconds = our network tolerance (not a Pearson rule). item_remaining null = item has no question timer. Optional per-scenario grace_seconds overrides the default (0 = strict mode). An answer accepted inside the grace window does not delay the next item: it starts at the previous deadline (Review 2, D-18).",
+  "version": "timing-1.1.0",
+  "grace_seconds": 5,
+  "scenarios": [
     {
-     "at": 0,
-     "op": "start"
+      "name": "SWT closes at its 10-minute question timer (plus grace)",
+      "slots": [
+        "summarizeWrittenText",
+        "summarizeWrittenText",
+        "readingMultipleChoiceSingle"
+      ],
+      "section_seconds": {
+        "speakingWriting": 3600,
+        "reading": 1800
+      },
+      "steps": [
+        {
+          "at": 0,
+          "op": "start"
+        },
+        {
+          "at": 599,
+          "op": "check",
+          "current_seq": 0,
+          "remaining": 1,
+          "item_remaining": 1
+        },
+        {
+          "at": 604,
+          "op": "check",
+          "current_seq": 0
+        },
+        {
+          "at": 605,
+          "op": "check",
+          "current_seq": 1,
+          "unanswered_includes": [
+            0
+          ],
+          "item_remaining": 595
+        }
+      ]
     },
     {
-     "at": 599,
-     "op": "check",
-     "current_seq": 0,
-     "remaining": 1,
-     "item_remaining": 1
+      "name": "auto-submit within grace is accepted; next item starts at the deadline",
+      "slots": [
+        "summarizeWrittenText",
+        "writeEssay"
+      ],
+      "section_seconds": {
+        "speakingWriting": 3600
+      },
+      "steps": [
+        {
+          "at": 0,
+          "op": "start"
+        },
+        {
+          "at": 603,
+          "op": "submit",
+          "seq": 0,
+          "ok": true
+        },
+        {
+          "at": 603,
+          "op": "check",
+          "current_seq": 1,
+          "item_remaining": 1197
+        }
+      ]
     },
     {
-     "at": 604,
-     "op": "check",
-     "current_seq": 0
+      "name": "submission after grace is rejected",
+      "slots": [
+        "summarizeWrittenText",
+        "writeEssay"
+      ],
+      "section_seconds": {
+        "speakingWriting": 3600
+      },
+      "steps": [
+        {
+          "at": 0,
+          "op": "start"
+        },
+        {
+          "at": 606,
+          "op": "submit",
+          "seq": 0,
+          "ok": false
+        },
+        {
+          "at": 606,
+          "op": "check",
+          "current_seq": 1,
+          "unanswered_includes": [
+            0
+          ]
+        }
+      ]
     },
     {
-     "at": 605,
-     "op": "check",
-     "current_seq": 1,
-     "unanswered_includes": [
-      0
-     ],
-     "item_remaining": 595
+      "name": "Write Essay has a 20-minute question timer",
+      "slots": [
+        "writeEssay",
+        "readingMultipleChoiceSingle"
+      ],
+      "section_seconds": {
+        "speakingWriting": 3600,
+        "reading": 1800
+      },
+      "steps": [
+        {
+          "at": 0,
+          "op": "start"
+        },
+        {
+          "at": 1199,
+          "op": "check",
+          "current_seq": 0,
+          "item_remaining": 1
+        },
+        {
+          "at": 1205,
+          "op": "check",
+          "current_seq": 1,
+          "remaining": 1795
+        }
+      ]
+    },
+    {
+      "name": "section deadline earlier than question timer wins",
+      "slots": [
+        "summarizeWrittenText",
+        "readingMultipleChoiceSingle"
+      ],
+      "section_seconds": {
+        "speakingWriting": 300,
+        "reading": 1800
+      },
+      "steps": [
+        {
+          "at": 0,
+          "op": "start"
+        },
+        {
+          "at": 100,
+          "op": "check",
+          "current_seq": 0,
+          "remaining": 200,
+          "item_remaining": 500
+        },
+        {
+          "at": 305,
+          "op": "check",
+          "current_seq": 1,
+          "unanswered_includes": [
+            0
+          ]
+        },
+        {
+          "at": 400,
+          "op": "check",
+          "current_seq": 1,
+          "remaining": 1700
+        }
+      ]
+    },
+    {
+      "name": "answering early starts the next question timer at the answer time",
+      "slots": [
+        "summarizeWrittenText",
+        "summarizeWrittenText"
+      ],
+      "section_seconds": {
+        "speakingWriting": 3600
+      },
+      "steps": [
+        {
+          "at": 0,
+          "op": "start"
+        },
+        {
+          "at": 120,
+          "op": "submit",
+          "seq": 0,
+          "ok": true
+        },
+        {
+          "at": 120,
+          "op": "check",
+          "current_seq": 1,
+          "item_remaining": 600
+        },
+        {
+          "at": 725,
+          "op": "check",
+          "status": "submitted",
+          "unanswered_includes": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "long offline gap cascades through question and section deadlines",
+      "slots": [
+        "summarizeWrittenText",
+        "summarizeWrittenText",
+        "writeEssay",
+        "readingMultipleChoiceSingle"
+      ],
+      "section_seconds": {
+        "speakingWriting": 3600,
+        "reading": 1800
+      },
+      "steps": [
+        {
+          "at": 0,
+          "op": "start"
+        },
+        {
+          "at": 10000,
+          "op": "check",
+          "status": "submitted",
+          "unanswered_includes": [
+            0,
+            1,
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SST question timer of 10 minutes inside the Listening section",
+      "slots": [
+        "summarizeSpokenText",
+        "listeningMultipleChoiceSingle",
+        "writeFromDictation"
+      ],
+      "section_seconds": {
+        "listening": 2400
+      },
+      "steps": [
+        {
+          "at": 0,
+          "op": "start"
+        },
+        {
+          "at": 300,
+          "op": "check",
+          "current_seq": 0,
+          "item_remaining": 300,
+          "remaining": 300
+        },
+        {
+          "at": 605,
+          "op": "check",
+          "current_seq": 1,
+          "remaining": 1795
+        },
+        {
+          "at": 700,
+          "op": "submit",
+          "seq": 1,
+          "ok": true
+        },
+        {
+          "at": 700,
+          "op": "check",
+          "current_seq": 2,
+          "remaining": 1700
+        }
+      ]
+    },
+    {
+      "name": "section-timed items have no question timer",
+      "slots": [
+        "readingMultipleChoiceSingle",
+        "reorderParagraphs"
+      ],
+      "section_seconds": {
+        "reading": 600
+      },
+      "steps": [
+        {
+          "at": 0,
+          "op": "start"
+        },
+        {
+          "at": 10,
+          "op": "check",
+          "current_seq": 0,
+          "item_remaining": null,
+          "remaining": 590
+        },
+        {
+          "at": 605,
+          "op": "check",
+          "status": "submitted"
+        }
+      ]
+    },
+    {
+      "name": "strict mode (grace 0): submission at the deadline is rejected",
+      "grace_seconds": 0,
+      "slots": [
+        "summarizeWrittenText",
+        "writeEssay"
+      ],
+      "section_seconds": {
+        "speakingWriting": 3600
+      },
+      "steps": [
+        {
+          "at": 0,
+          "op": "start"
+        },
+        {
+          "at": 600,
+          "op": "submit",
+          "seq": 0,
+          "ok": false
+        },
+        {
+          "at": 600,
+          "op": "check",
+          "current_seq": 1,
+          "item_remaining": 1200,
+          "unanswered_includes": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "strict mode (grace 0): submission one second early is accepted",
+      "grace_seconds": 0,
+      "slots": [
+        "summarizeWrittenText",
+        "writeEssay"
+      ],
+      "section_seconds": {
+        "speakingWriting": 3600
+      },
+      "steps": [
+        {
+          "at": 0,
+          "op": "start"
+        },
+        {
+          "at": 599,
+          "op": "submit",
+          "seq": 0,
+          "ok": true
+        },
+        {
+          "at": 599,
+          "op": "check",
+          "current_seq": 1,
+          "item_remaining": 1200
+        }
+      ]
+    },
+    {
+      "name": "grace-window answer on the last item of a section does not delay the next section",
+      "slots": [
+        "summarizeWrittenText",
+        "readingMultipleChoiceSingle"
+      ],
+      "section_seconds": {
+        "speakingWriting": 3600,
+        "reading": 1800
+      },
+      "steps": [
+        {
+          "at": 0,
+          "op": "start"
+        },
+        {
+          "at": 604,
+          "op": "submit",
+          "seq": 0,
+          "ok": true
+        },
+        {
+          "at": 604,
+          "op": "check",
+          "current_seq": 1,
+          "remaining": 1796
+        }
+      ]
     }
-   ]
-  },
-  {
-   "name": "auto-submit within grace is accepted",
-   "slots": [
-    "summarizeWrittenText",
-    "writeEssay"
-   ],
-   "section_seconds": {
-    "speakingWriting": 3600
-   },
-   "steps": [
-    {
-     "at": 0,
-     "op": "start"
-    },
-    {
-     "at": 603,
-     "op": "submit",
-     "seq": 0,
-     "ok": true
-    },
-    {
-     "at": 603,
-     "op": "check",
-     "current_seq": 1,
-     "item_remaining": 1200
-    }
-   ]
-  },
-  {
-   "name": "submission after grace is rejected",
-   "slots": [
-    "summarizeWrittenText",
-    "writeEssay"
-   ],
-   "section_seconds": {
-    "speakingWriting": 3600
-   },
-   "steps": [
-    {
-     "at": 0,
-     "op": "start"
-    },
-    {
-     "at": 606,
-     "op": "submit",
-     "seq": 0,
-     "ok": false
-    },
-    {
-     "at": 606,
-     "op": "check",
-     "current_seq": 1,
-     "unanswered_includes": [
-      0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "Write Essay has a 20-minute question timer",
-   "slots": [
-    "writeEssay",
-    "readingMultipleChoiceSingle"
-   ],
-   "section_seconds": {
-    "speakingWriting": 3600,
-    "reading": 1800
-   },
-   "steps": [
-    {
-     "at": 0,
-     "op": "start"
-    },
-    {
-     "at": 1199,
-     "op": "check",
-     "current_seq": 0,
-     "item_remaining": 1
-    },
-    {
-     "at": 1205,
-     "op": "check",
-     "current_seq": 1,
-     "remaining": 1795
-    }
-   ]
-  },
-  {
-   "name": "section deadline earlier than question timer wins",
-   "slots": [
-    "summarizeWrittenText",
-    "readingMultipleChoiceSingle"
-   ],
-   "section_seconds": {
-    "speakingWriting": 300,
-    "reading": 1800
-   },
-   "steps": [
-    {
-     "at": 0,
-     "op": "start"
-    },
-    {
-     "at": 100,
-     "op": "check",
-     "current_seq": 0,
-     "remaining": 200,
-     "item_remaining": 500
-    },
-    {
-     "at": 305,
-     "op": "check",
-     "current_seq": 1,
-     "unanswered_includes": [
-      0
-     ]
-    },
-    {
-     "at": 400,
-     "op": "check",
-     "current_seq": 1,
-     "remaining": 1700
-    }
-   ]
-  },
-  {
-   "name": "answering early starts the next question timer at the answer time",
-   "slots": [
-    "summarizeWrittenText",
-    "summarizeWrittenText"
-   ],
-   "section_seconds": {
-    "speakingWriting": 3600
-   },
-   "steps": [
-    {
-     "at": 0,
-     "op": "start"
-    },
-    {
-     "at": 120,
-     "op": "submit",
-     "seq": 0,
-     "ok": true
-    },
-    {
-     "at": 120,
-     "op": "check",
-     "current_seq": 1,
-     "item_remaining": 600
-    },
-    {
-     "at": 725,
-     "op": "check",
-     "status": "submitted",
-     "unanswered_includes": [
-      1
-     ]
-    }
-   ]
-  },
-  {
-   "name": "long offline gap cascades through question and section deadlines",
-   "slots": [
-    "summarizeWrittenText",
-    "summarizeWrittenText",
-    "writeEssay",
-    "readingMultipleChoiceSingle"
-   ],
-   "section_seconds": {
-    "speakingWriting": 3600,
-    "reading": 1800
-   },
-   "steps": [
-    {
-     "at": 0,
-     "op": "start"
-    },
-    {
-     "at": 10000,
-     "op": "check",
-     "status": "submitted",
-     "unanswered_includes": [
-      0,
-      1,
-      2,
-      3
-     ]
-    }
-   ]
-  },
-  {
-   "name": "SST question timer of 10 minutes inside the Listening section",
-   "slots": [
-    "summarizeSpokenText",
-    "listeningMultipleChoiceSingle",
-    "writeFromDictation"
-   ],
-   "section_seconds": {
-    "listening": 2400
-   },
-   "steps": [
-    {
-     "at": 0,
-     "op": "start"
-    },
-    {
-     "at": 300,
-     "op": "check",
-     "current_seq": 0,
-     "item_remaining": 300,
-     "remaining": 300
-    },
-    {
-     "at": 605,
-     "op": "check",
-     "current_seq": 1,
-     "remaining": 1795
-    },
-    {
-     "at": 700,
-     "op": "submit",
-     "seq": 1,
-     "ok": true
-    },
-    {
-     "at": 700,
-     "op": "check",
-     "current_seq": 2,
-     "remaining": 1700
-    }
-   ]
-  },
-  {
-   "name": "section-timed items have no question timer",
-   "slots": [
-    "readingMultipleChoiceSingle",
-    "reorderParagraphs"
-   ],
-   "section_seconds": {
-    "reading": 600
-   },
-   "steps": [
-    {
-     "at": 0,
-     "op": "start"
-    },
-    {
-     "at": 10,
-     "op": "check",
-     "current_seq": 0,
-     "item_remaining": null,
-     "remaining": 590
-    },
-    {
-     "at": 605,
-     "op": "check",
-     "status": "submitted"
-    }
-   ]
-  }
- ]
+  ]
 }

@@ -28,6 +28,7 @@ def test_scenario(sc):
         sections=[TASK_SECTION[t] for t in types],
         section_seconds=sc["section_seconds"],
         item_seconds=[ITEM_SECONDS.get(t) for t in types],
+        grace=timedelta(seconds=sc.get("grace_seconds", VEC["grace_seconds"])),
     )
     unanswered = set(range(len(types)))
     for st in sc["steps"]:

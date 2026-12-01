@@ -7,8 +7,10 @@
   deadline; an item closes at whichever deadline comes first;
 - when a deadline passes, the item (or the rest of the section) is skipped and
   the next one starts at that deadline (so offline time still counts);
-- an answer within GRACE after its deadline is accepted (our latency
-  tolerance for client auto-submission, not a Pearson rule);
+- an answer within the grace after its deadline is accepted (our network
+  tolerance for client auto-submission, not a Pearson rule); the next item
+  still starts at the deadline, so the grace never adds time. The grace is
+  configurable (0..5 s; 0 = strict mode) and snapshotted per attempt;
 - after the last item the attempt is submitted.
 """
 
@@ -84,7 +86,11 @@ class EngineState:
             raise ExamRuleViolation("attempt already submitted")
         if seq != self.current_seq:
             raise ExamRuleViolation(f"expected seq {self.current_seq}, got {seq}")
-        self._move_to(seq + 1, now)
+        # An answer accepted inside the grace window must not give the next
+        # item extra time: it starts at the earlier of now and the deadline
+        # that just passed (Review 2, D-18).
+        closes = self.closes_at()
+        self._move_to(seq + 1, min(now, closes) if closes else now)
 
     def closes_at(self) -> datetime | None:
         if self.submitted:

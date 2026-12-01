@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from functools import lru_cache
+from datetime import datetime
 from typing import Literal
 
 from pydantic import model_validator
@@ -26,10 +27,26 @@ class Settings(BaseSettings):
     # Browser origins allowed to call the API (Flutter web, admin). Comma-separated.
     cors_origins: str = ""
 
+    # Dev-token policy (D-17a, Review 2). Dev tokens must carry iat/exp/jti;
+    # lifetime (exp - iat) is capped; all tokens issued before
+    # dev_tokens_not_before are invalid (rotate by setting it to "now");
+    # individual tokens can be revoked by jti.
+    dev_token_max_days: float = 30.0
+    dev_tokens_not_before: datetime | None = None
+    dev_revoked_jtis: str = ""
+
+    # Exam submit grace in seconds (D-18): network tolerance only, not a
+    # Pearson rule. 0 = strict mode. Must match the client's configuration.
+    exam_submit_grace_seconds: int = 5
+
     @model_validator(mode="after")
     def _check(self) -> Settings:
         if self.env == "production" and self.auth_mode == "dev":
             raise ValueError("auth_mode=dev is not allowed in production")
+        if not 0 <= self.exam_submit_grace_seconds <= 5:
+            raise ValueError("PTE_EXAM_SUBMIT_GRACE_SECONDS must be between 0 and 5")
+        if not 0 < self.dev_token_max_days <= 30:
+            raise ValueError("PTE_DEV_TOKEN_MAX_DAYS must be in (0, 30]")
         if self.auth_mode == "dev" and len(self.dev_jwt_secret or "") < 32:
             raise ValueError("PTE_DEV_JWT_SECRET (>= 32 chars) is required when auth_mode=dev")
         if self.auth_mode == "oidc" and not (

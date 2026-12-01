@@ -24,9 +24,15 @@ BANK = Path(__file__).resolve().parents[2] / "apps/pte_app/assets/content/sample
 
 
 def headers(sub: str, role: str) -> dict:
-    exp = datetime.now(UTC) + timedelta(hours=1)
+    now = datetime.now(UTC)
     t = jwt.encode(
-        {"sub": sub, "bootstrap_roles": [role], "exp": exp},
+        {
+            "sub": sub,
+            "bootstrap_roles": [role],
+            "iat": now,
+            "exp": now + timedelta(hours=1),
+            "jti": f"seed-{sub}",
+        },
         os.environ["PTE_DEV_JWT_SECRET"],
         "HS256",
     )

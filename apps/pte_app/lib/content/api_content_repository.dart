@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:pte_core/pte_core.dart';
 
+import '../net/authorized_send.dart';
 import 'content_repository.dart';
 import 'item.dart';
 
@@ -16,6 +17,16 @@ class ApiException implements Exception {
   final String message;
   @override
   String toString() => 'ApiException($statusCode): $message';
+}
+
+/// The server's `detail` field, or a bounded excerpt of the body.
+String apiDetail(http.Response r) {
+  try {
+    return '${(jsonDecode(r.body) as Map)['detail']}';
+  } on Object {
+    final b = r.body;
+    return b.length > 200 ? '${b.substring(0, 200)}…' : b;
+  }
 }
 
 /// Loads published practice items from `GET /v1/practice/items`, so content
@@ -35,12 +46,14 @@ class ApiContentRepository implements ContentRepository {
   @override
   Future<List<Item>> allItems() async {
     if (_cache != null) return _cache!;
-    final res = await _http.get(
+    final res = await sendAuthorized(
+      _http,
+      'GET',
       baseUrl.resolve('/v1/practice/items'),
-      headers: {'Authorization': 'Bearer ${await token()}'},
+      token: await token(),
     );
     if (res.statusCode != 200) {
-      throw ApiException(res.statusCode, res.body);
+      throw ApiException(res.statusCode, apiDetail(res));
     }
     final list = jsonDecode(utf8.decode(res.bodyBytes)) as List;
     final items = <Item>[];

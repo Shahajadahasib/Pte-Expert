@@ -59,9 +59,15 @@ def client(clock):
 
 
 def token(sub: str, *roles: str) -> dict:
-    exp = datetime.now(UTC) + timedelta(hours=1)
+    now = datetime.now(UTC)
     t = jwt.encode(
-        {"sub": sub, "bootstrap_roles": list(roles), "exp": exp},
+        {
+            "sub": sub,
+            "bootstrap_roles": list(roles),
+            "iat": now,
+            "exp": now + timedelta(hours=1),
+            "jti": f"test-{sub}",
+        },
         os.environ["PTE_DEV_JWT_SECRET"],
         algorithm="HS256",
     )

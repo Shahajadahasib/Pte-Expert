@@ -41,17 +41,40 @@ def _jwks_client(url: str) -> jwt.PyJWKClient:
     return jwt.PyJWKClient(url, cache_keys=True)
 
 
+class _DevTokenRejected(jwt.PyJWTError):
+    pass
+
+
+def _check_dev_token_policy(claims: dict, settings: Settings) -> None:
+    """D-17a: bounded lifetime, not-before cut-off, per-token revocation.
+    Errors carry no token material (the API returns a generic 401)."""
+    now = datetime.now(UTC).timestamp()
+    iat, exp = float(claims["iat"]), float(claims["exp"])
+    if exp - iat > settings.dev_token_max_days * 86400:
+        raise _DevTokenRejected("lifetime exceeds maximum")
+    if iat > now + 60:
+        raise _DevTokenRejected("issued in the future")
+    nb = settings.dev_tokens_not_before
+    if nb is not None:
+        nb_ts = (nb if nb.tzinfo else nb.replace(tzinfo=UTC)).timestamp()
+        if iat < nb_ts:
+            raise _DevTokenRejected("issued before the revocation cut-off")
+    revoked = {j.strip() for j in settings.dev_revoked_jtis.split(",") if j.strip()}
+    if str(claims["jti"]) in revoked:
+        raise _DevTokenRejected("revoked")
+
+
 def decode_token(token: str, settings: Settings) -> dict:
     try:
         if settings.auth_mode == "dev":
-            # Dev tokens must expire (Review 1 R4): mint with
-            # scripts/mint_dev_token.py (default lifetime 7 days).
-            return jwt.decode(
+            claims = jwt.decode(
                 token,
                 settings.dev_jwt_secret,
                 algorithms=["HS256"],
-                options={"require": ["sub", "exp"]},
+                options={"require": ["sub", "exp", "iat", "jti"]},
             )
+            _check_dev_token_policy(claims, settings)
+            return claims
         key = _jwks_client(settings.oidc_jwks_url).get_signing_key_from_jwt(token)
         return jwt.decode(
             token,

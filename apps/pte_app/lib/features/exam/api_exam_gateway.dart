@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../content/api_content_repository.dart';
 import '../../content/item.dart';
+import '../../net/authorized_send.dart';
 import 'exam_gateway.dart';
 
 /// Exam Mode with the server as the authority for order and time.
@@ -36,14 +37,14 @@ class ApiExamGateway implements ExamGateway {
     Object? body,
     Map<String, String> extra = const {},
   }) async {
-    final req = http.Request(method, baseUrl.resolve(path))
-      ..headers.addAll({
-        'Authorization': 'Bearer ${await token()}',
-        'Content-Type': 'application/json',
-        ...extra,
-      });
-    if (body != null) req.body = jsonEncode(body);
-    final res = await http.Response.fromStream(await _http.send(req));
+    final res = await sendAuthorized(
+      _http,
+      method,
+      baseUrl.resolve(path),
+      token: await token(),
+      headers: {'Content-Type': 'application/json', ...extra},
+      body: body == null ? null : jsonEncode(body),
+    );
     if (res.statusCode == 409) {
       throw ExamRejected(_detail(res));
     }
@@ -53,13 +54,7 @@ class ApiExamGateway implements ExamGateway {
     return jsonDecode(utf8.decode(res.bodyBytes));
   }
 
-  String _detail(http.Response r) {
-    try {
-      return '${(jsonDecode(r.body) as Map)['detail']}';
-    } on Object {
-      return r.body;
-    }
-  }
+  String _detail(http.Response r) => apiDetail(r);
 
   ExamView _view(Map<String, dynamic> j) {
     final cur = j['current'] as Map<String, dynamic>?;
